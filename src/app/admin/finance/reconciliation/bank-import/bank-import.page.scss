@@ -1,0 +1,143 @@
+.finance-page {
+  padding: 24px;
+}
+
+/* HEADER */
+.page-header {
+  margin-bottom: 20px;
+
+  h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 600;
+  }
+
+  .muted {
+    font-size: 13px;
+    color: #6b7280;
+  }
+}
+
+/* CARD */
+.card {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 18px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+}
+
+/* UPLOAD */
+.upload-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.upload-box {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  cursor: pointer;
+
+  .upload-icon {
+    font-size: 34px;
+    color: #2563eb;
+  }
+
+  .upload-text {
+    strong {
+      font-size: 15px;
+    }
+
+    .muted {
+      font-size: 12px;
+      color: #6b7280;
+    }
+  }
+}
+
+/* LOADING */
+.loading {
+  font-size: 13px;
+  color: #2563eb;
+  margin-bottom: 12px;
+}
+
+/* TABLE */
+.finance-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 8px;
+
+  th,
+  td {
+    padding: 12px;
+    border-bottom: 1px solid #e5e7eb;
+    font-size: 13px;
+  }
+
+  th {
+    background: #f9fafb;
+    color: #374151;
+    text-align: left;
+  }
+
+  .right {
+    text-align: right;
+  }
+
+  .amount {
+    text-align: right;
+    font-weight: 600;
+  }
+
+  .narration {
+    max-width: 420px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+/* CARD HEADER */
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  .count {
+    font-size: 12px;
+    color: #6b7280;
+  }
+}
+
+/* EMPTY STATE */
+.empty-state {
+  text-align: center;
+  margin-top: 60px;
+  color: #9ca3af;
+
+  .icon {
+    font-size: 40px;
+    margin-bottom: 10px;
+  }
+
+  p {
+    font-size: 14px;
+  }
+}
+
+/* BUTTON */
+.btn {
+  padding: 8px 16px;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+  font-weight: 500;
+
+  &.ghost {
+    background: transparent;
+    color: #2563eb;
+  }
+}

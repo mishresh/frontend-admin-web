@@ -1,0 +1,88 @@
+<section class="salary-card">
+  <!-- HEADER -->
+  <header class="header">
+    <div>
+      <h3>Salary Breakdown</h3>
+      <p class="sub">Monthly salary computation</p>
+    </div>
+
+    <span class="badge">INR</span>
+  </header>
+
+  <!-- OPTIONAL ATTENDANCE INFO -->
+  <section class="attendance" *ngIf="workingDays !== undefined">
+    <div>
+      <label>Working Days</label>
+      <strong>{{ workingDays }}</strong>
+    </div>
+
+    <div *ngIf="lopDays !== undefined && lopDays > 0">
+      <label>LOP Days</label>
+      <strong class="negative">{{ lopDays }}</strong>
+    </div>
+  </section>
+
+  <!-- EARNINGS -->
+  <section class="block">
+    <h4>Earnings</h4>
+
+    <div class="row">
+      <span>Basic Salary</span>
+      <strong>₹ {{ format(earnings.basic) }}</strong>
+    </div>
+
+    <div class="row">
+      <span>House Rent Allowance (HRA)</span>
+      <strong>₹ {{ format(earnings.hra) }}</strong>
+    </div>
+
+    <div class="row">
+      <span>Other Allowances</span>
+      <strong>₹ {{ format(earnings.allowances) }}</strong>
+    </div>
+
+    <div class="row total">
+      <span>Gross Earnings</span>
+      <strong>₹ {{ format(gross) }}</strong>
+    </div>
+  </section>
+
+  <!-- DIVIDER -->
+  <div class="divider"></div>
+
+  <!-- DEDUCTIONS -->
+  <section class="block">
+    <h4>Deductions</h4>
+
+    <div class="row" *ngIf="deductions.pf !== undefined">
+      <span>Provident Fund (PF)</span>
+      <strong class="negative">− ₹ {{ format(deductions.pf!) }}</strong>
+    </div>
+
+    <div class="row" *ngIf="deductions.esi !== undefined">
+      <span>Employee State Insurance (ESI)</span>
+      <strong class="negative">− ₹ {{ format(deductions.esi!) }}</strong>
+    </div>
+
+    <div class="row" *ngIf="deductions.tds !== undefined">
+      <span>Tax Deducted at Source (TDS)</span>
+      <strong class="negative">− ₹ {{ format(deductions.tds!) }}</strong>
+    </div>
+
+    <div class="row" *ngIf="deductions.other !== undefined">
+      <span>Other Deductions</span>
+      <strong class="negative">− ₹ {{ format(deductions.other!) }}</strong>
+    </div>
+
+    <div class="row total deduction">
+      <span>Total Deductions</span>
+      <strong>− ₹ {{ format(totalDeductions) }}</strong>
+    </div>
+  </section>
+
+  <!-- NET PAY -->
+  <footer class="net-pay">
+    <span>Net Payable</span>
+    <strong>₹ {{ format(netPay) }}</strong>
+  </footer>
+</section>

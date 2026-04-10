@@ -1,0 +1,86 @@
+<section class="page">
+  <!-- HEADER -->
+  <header class="page-header">
+    <div>
+      <h1>Admission Applicants</h1>
+      <p class="muted">Review, verify, and process student applications</p>
+    </div>
+
+    <ng-container *ngIf="view$ | async as data">
+      <button class="btn outline" (click)="exportCsv(data)">⭳ Export CSV</button>
+    </ng-container>
+  </header>
+
+  <!-- FILTER BAR -->
+  <div class="filter-bar">
+    <select (change)="filterAcademicYear($any($event.target).value)">
+      <option value="2025-26">AY 2025–26</option>
+    </select>
+
+    <select (change)="filterClass($any($event.target).value)">
+      <option value="ALL">All Classes</option>
+      <option value="Nursery">Nursery</option>
+      <option value="LKG">LKG</option>
+      <option value="UKG">UKG</option>
+      <option value="1">Class 1</option>
+      <option value="2">Class 2</option>
+      <option value="3">Class 3</option>
+    </select>
+
+    <select (change)="filterStatus($any($event.target).value)">
+      <option value="ALL">All Status</option>
+      <option value="DRAFT">Draft</option>
+      <option value="SUBMITTED">Submitted</option>
+      <option value="VERIFIED">Verified</option>
+      <option value="APPROVED">Approved</option>
+      <option value="REJECTED">Rejected</option>
+    </select>
+
+    <input
+      placeholder="Search by student, guardian, mobile, applicant no"
+      (input)="search($any($event.target).value)"
+    />
+  </div>
+
+  <!-- LIST -->
+  <div class="list-shell">
+    <div
+      class="applicant-row"
+      *ngFor="let a of view$ | async"
+      [routerLink]="['/sis/applicants', a.id]"
+    >
+      <!-- LEFT: STUDENT -->
+      <div class="student">
+        <img *ngIf="hasPhoto(a); else fallback" src="assets/student-placeholder.png" />
+        <ng-template #fallback>
+          <div class="avatar">{{ a.studentName[0] }}</div>
+        </ng-template>
+
+        <div>
+          <div class="name">{{ a.studentName }}</div>
+          <div class="meta">
+            {{ a.applicantNo }} • Class {{ a.appliedClass }} • AY {{ a.academicYear }}
+          </div>
+        </div>
+      </div>
+
+      <!-- MIDDLE: GUARDIAN -->
+      <div class="guardian">
+        <div class="g-name">{{ a.guardianName }}</div>
+        <div class="g-meta">📞 {{ a.mobile }}</div>
+
+        <div class="docs" [class]="docStatusClass(a)">
+          📄 {{ completedDocs(a) }}/{{ totalDocs(a) }} Documents
+        </div>
+      </div>
+
+      <!-- RIGHT: STATUS -->
+      <div class="status">
+        <span class="status-pill" [class]="a.status.toLowerCase()">
+          {{ statusLabel(a) }}
+        </span>
+        <span class="arrow">→</span>
+      </div>
+    </div>
+  </div>
+</section>

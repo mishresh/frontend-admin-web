@@ -1,0 +1,48 @@
+<header class="topbar">
+  <!-- LEFT : PAGE CONTEXT -->
+  <div class="left">
+    <div class="page-context">
+      <div class="page-title">{{ pageTitle }}</div>
+
+      <div class="meta-row" *ngIf="breadcrumb.length">
+        <span *ngFor="let c of breadcrumb; let i = index">
+          {{ c }}
+          <span class="sep" *ngIf="i < breadcrumb.length - 1">›</span>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT : ACTIONS -->
+  <div class="right">
+    <div class="search-wrapper">
+      <input class="search-input" placeholder="Search students, guardians… (⌘K)" disabled />
+      <span class="search-hint">⌘K</span>
+    </div>
+
+    <div class="quick-actions">
+      <button class="icon-btn" title="Applicants" (click)="goToApplicants()">⤓</button>
+      <button class="icon-btn" title="Dashboard" (click)="goToDashboard()">📊</button>
+    </div>
+
+    <div class="notif-wrap">
+      <button class="notif-btn" (click)="toggleNotif()">
+        🔔
+        <span class="notif-badge" *ngIf="notificationsCount">
+          {{ notificationsCount }}
+        </span>
+      </button>
+    </div>
+
+    <div class="profile">
+      <div class="avatar">A</div>
+
+      <div class="user">
+        <div class="name">{{ userName }}</div>
+        <div class="role">{{ role }}</div>
+      </div>
+
+      <button class="logout" (click)="logout()">Logout</button>
+    </div>
+  </div>
+</header>

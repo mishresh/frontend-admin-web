@@ -1,0 +1,46 @@
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 4px 10px;
+  border-radius: 999px;
+
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+/* ================= STATUS COLORS ================= */
+
+/* Draft – neutral / warning */
+.status-pill.draft {
+  background: #fef3c7; /* amber-100 */
+  color: #92400e;      /* amber-800 */
+  border-color: #fde68a;
+}
+
+/* Approved – informational */
+.status-pill.approved {
+  background: #e0f2fe; /* sky-100 */
+  color: #075985;      /* sky-800 */
+  border-color: #bae6fd;
+}
+
+/* Paid – success */
+.status-pill.paid {
+  background: #dcfce7; /* green-100 */
+  color: #166534;      /* green-800 */
+  border-color: #bbf7d0;
+}
+
+/* Locked – critical / immutable */
+.status-pill.locked {
+  background: #fee2e2; /* red-100 */
+  color: #991b1b;      /* red-800 */
+  border-color: #fecaca;
+}

@@ -1,0 +1,360 @@
+<section class="page">
+  <!-- HEADER -->
+  <header class="page-header">
+    <div>
+      <h1>{{ mode === 'ADD' ? 'Add Staff' : 'Edit Staff' }}</h1>
+      <p class="muted">
+        {{
+          mode === 'ADD'
+            ? 'Guided registration for teaching & non-teaching staff'
+            : 'Update staff details and access'
+        }}
+      </p>
+    </div>
+  </header>
+
+  <!-- STEPPER -->
+  <nav class="stepper" aria-label="Staff form steps">
+    <div
+      *ngFor="let s of steps; let i = index"
+      class="step"
+      [class.active]="activeStep === s"
+      (click)="goTo(s)"
+    >
+      <div class="dot">{{ i + 1 }}</div>
+      <div class="step-meta">
+        <div class="step-label">{{ s }}</div>
+        <div class="step-sub">
+          {{
+            s === 'PROFILE'
+              ? 'Who'
+              : s === 'EMPLOYMENT'
+                ? 'How'
+                : s === 'TEACHING'
+                  ? 'What'
+                  : s === 'DOCUMENTS'
+                    ? 'Docs'
+                    : s === 'PORTAL'
+                      ? 'Access'
+                      : 'Confirm'
+          }}
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="layout">
+    <!-- LEFT: FORM -->
+    <form [formGroup]="form" (ngSubmit)="submit()" class="form">
+      <!-- PROFILE -->
+      <section *ngIf="activeStep === 'PROFILE'" class="card">
+        <h3>Profile</h3>
+        <p class="hint">Basic personal & contact information</p>
+
+        <div class="grid">
+          <label>First Name * <input formControlName="firstName" /></label>
+          <label>Last Name <input formControlName="lastName" /></label>
+
+          <label>
+            Gender
+            <select formControlName="gender">
+              <option value="">Select</option>
+              <option value="MALE">Male</option>
+              <option value="FEMALE">Female</option>
+              <option value="OTHER">Other</option>
+            </select>
+          </label>
+
+          <label>Date of Birth <input type="date" formControlName="dateOfBirth" /></label>
+          <label>Mobile * <input formControlName="primaryMobile" /></label>
+          <label>Email <input formControlName="primaryEmail" /></label>
+        </div>
+      </section>
+
+      <!-- EMPLOYMENT -->
+      <section *ngIf="activeStep === 'EMPLOYMENT'" class="card">
+        <h3>Employment</h3>
+        <p class="hint">How the staff member is associated with the school</p>
+
+        <div class="grid">
+          <label>
+            Role *
+            <select formControlName="role">
+              <option *ngFor="let r of roles" [value]="r">{{ r }}</option>
+            </select>
+          </label>
+
+          <label>
+            Employment Type *
+            <select formControlName="employmentType">
+              <option *ngFor="let e of employmentTypes" [value]="e.value">
+                {{ e.label }}
+              </option>
+            </select>
+            <small class="help">Used for payroll, contract & access rules</small>
+          </label>
+
+          <label>
+            Department
+            <input list="dept-list" formControlName="department" placeholder="Select or type" />
+            <datalist id="dept-list">
+              <option *ngFor="let d of departments" [value]="d"></option>
+            </datalist>
+          </label>
+
+          <label>
+            Designation
+            <input list="desg-list" formControlName="designation" placeholder="Select or type" />
+            <datalist id="desg-list">
+              <option *ngFor="let d of designations" [value]="d"></option>
+            </datalist>
+          </label>
+
+          <label>Date of Joining <input type="date" formControlName="dateOfJoining" /></label>
+        </div>
+      </section>
+
+      <!-- TEACHING -->
+      <section *ngIf="activeStep === 'TEACHING'" class="card">
+        <h3>Teaching Details</h3>
+        <p class="hint">Only for staff with role = Teacher</p>
+
+        <ng-container *ngIf="isTeacher(); else notTeacher">
+          <div class="grid">
+            <label>
+              Teacher Category
+              <select formControlName="teacherType">
+                <option value="">Select</option>
+                <option value="PRE_PRIMARY">Pre-Primary</option>
+                <option value="PRT">PRT (Primary)</option>
+                <option value="TGT">TGT (Secondary)</option>
+                <option value="PGT">PGT (Senior Secondary)</option>
+              </select>
+            </label>
+
+            <!-- SUBJECTS MULTI SELECT (EDIT-STYLE UI) -->
+            <div class="subject-field">
+              <label class="field-label"> Subjects Taught <span class="required">*</span> </label>
+
+              <div class="subject-control">
+                <!-- Selected chips -->
+                <div class="chips" *ngIf="selectedSubjects().length">
+                  <span class="chip" *ngFor="let s of selectedSubjects()">
+                    {{ s }}
+                    <button type="button" (click)="removeSubject(s)">×</button>
+                  </span>
+                </div>
+
+                <!-- Input -->
+                <input
+                  type="text"
+                  class="subject-input"
+                  placeholder="Type to search and select subjects"
+                  [value]="subjectQuery"
+                  (focus)="openSubjectDropdown()"
+                  (input)="onSubjectQuery($any($event.target).value)"
+                  (blur)="closeSubjectDropdown()"
+                />
+
+                <!-- Dropdown -->
+                <ul
+                  class="subject-dropdown"
+                  *ngIf="isSubjectDropdownOpen && filteredSubjects.length"
+                >
+                  <li *ngFor="let s of filteredSubjects" (mousedown)="addSubject(s)">
+                    {{ s }}
+                  </li>
+                </ul>
+              </div>
+
+              <small class="help"> Multiple subjects allowed. Click outside to close. </small>
+            </div>
+
+            <label class="checkbox full">
+              <input type="checkbox" formControlName="ctetQualified" />
+              CTET Qualified
+            </label>
+          </div>
+        </ng-container>
+
+        <ng-template #notTeacher>
+          <p class="muted">Teaching details are disabled for non-teaching roles.</p>
+        </ng-template>
+      </section>
+
+      <!-- DOCUMENTS -->
+      <section *ngIf="activeStep === 'DOCUMENTS'" class="card">
+        <h3>Documents</h3>
+        <p class="hint">Upload required documents. Required docs marked with •</p>
+
+        <div class="doc-grid">
+          <div class="doc-slot" *ngFor="let d of docSlots">
+            <div class="doc-head">
+              <div>
+                <strong>{{ d.label }}</strong>
+                <span *ngIf="d.required" class="required-dot">• required</span>
+              </div>
+
+              <div class="doc-actions">
+                <input type="file" (change)="onFileSelected(d.key, $event)" />
+                <button
+                  *ngIf="d.file || d.existingFileName"
+                  type="button"
+                  class="btn small"
+                  (click)="removeFile(d.key)"
+                >
+                  Remove
+                </button>
+              </div>
+            </div>
+
+            <div class="doc-meta">
+              <div *ngIf="d.file">{{ d.file.name }}</div>
+              <div *ngIf="!d.file && d.existingFileName">Existing: {{ d.existingFileName }}</div>
+              <div *ngIf="!d.file && !d.existingFileName" class="muted">No file attached</div>
+            </div>
+          </div>
+        </div>
+
+        <p class="help">
+          Files are securely stored. You can replace documents anytime from staff profile.
+        </p>
+      </section>
+
+      <!-- PORTAL -->
+      <section *ngIf="activeStep === 'PORTAL'" class="card">
+        <h3>Portal Access</h3>
+        <p class="hint">Control system access for the staff</p>
+
+        <label class="checkbox full">
+          <input type="checkbox" formControlName="portalAccessEnabled" />
+          Enable Portal Access
+        </label>
+
+        <label *ngIf="form.value.portalAccessEnabled">
+          Login Method
+          <select formControlName="loginMethod">
+            <option value="OTP">OTP (Recommended)</option>
+            <option value="PASSWORD">Password</option>
+          </select>
+        </label>
+      </section>
+
+      <!-- REVIEW -->
+      <section *ngIf="activeStep === 'REVIEW'" class="card review">
+        <h3>Review & Confirm</h3>
+        <p class="hint">Check details carefully — action will be audited</p>
+
+        <div class="review-grid">
+          <div>
+            <h4>Profile</h4>
+            <div class="kv">
+              <span class="k">Name</span><span class="v">{{ previewName() }}</span>
+            </div>
+            <div class="kv">
+              <span class="k">Mobile</span><span class="v">{{ form.value.primaryMobile }}</span>
+            </div>
+            <div class="kv">
+              <span class="k">Email</span
+              ><span class="v">{{ form.value.primaryEmail || '—' }}</span>
+            </div>
+
+            <h4>Employment</h4>
+            <div class="kv">
+              <span class="k">Role</span><span class="v">{{ form.value.role }}</span>
+            </div>
+            <div class="kv">
+              <span class="k">Type</span><span class="v">{{ form.value.employmentType }}</span>
+            </div>
+            <div class="kv">
+              <span class="k">Department</span
+              ><span class="v">{{ form.value.department || '—' }}</span>
+            </div>
+            <div class="kv">
+              <span class="k">Designation</span
+              ><span class="v">{{ form.value.designation || '—' }}</span>
+            </div>
+          </div>
+
+          <div>
+            <h4>Teaching</h4>
+            <div class="kv">
+              <span class="k">Category</span
+              ><span class="v">{{ form.value.teacherType || '—' }}</span>
+            </div>
+            <div class="kv">
+              <span class="k">Subjects</span
+              ><span class="v">{{ selectedSubjects().join(', ') || '—' }}</span>
+            </div>
+            <div class="kv">
+              <span class="k">CTET</span
+              ><span class="v">{{ form.value.ctetQualified ? 'Yes' : 'No' }}</span>
+            </div>
+
+            <h4>Portal</h4>
+            <div class="kv">
+              <span class="k">Access</span
+              ><span class="v">{{ form.value.portalAccessEnabled ? 'Enabled' : 'Disabled' }}</span>
+            </div>
+            <div class="kv">
+              <span class="k">Login</span><span class="v">{{ form.value.loginMethod }}</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ACTIONS -->
+      <div class="actions">
+        <button type="button" class="btn ghost" (click)="back()" *ngIf="activeStep !== 'PROFILE'">
+          Back
+        </button>
+
+        <button type="button" class="btn outline" (click)="next()" *ngIf="activeStep !== 'REVIEW'">
+          Next
+        </button>
+
+        <button class="btn primary" type="submit" *ngIf="activeStep === 'REVIEW'">
+          {{ mode === 'ADD' ? 'Create Staff' : 'Save Changes' }}
+        </button>
+      </div>
+    </form>
+
+    <!-- RIGHT: SUMMARY -->
+    <aside class="summary">
+      <div class="summary-head">
+        <div class="avatar">{{ previewName().charAt(0) || 'S' }}</div>
+        <div>
+          <div class="name">{{ previewName() }}</div>
+          <div class="meta">{{ form.value.role }} • {{ form.value.employmentType }}</div>
+        </div>
+      </div>
+
+      <div class="summary-body">
+        <div class="s-row">
+          <span class="s-k">Mobile</span
+          ><span class="s-v">{{ form.value.primaryMobile || '—' }}</span>
+        </div>
+        <div class="s-row">
+          <span class="s-k">Email</span
+          ><span class="s-v">{{ form.value.primaryEmail || '—' }}</span>
+        </div>
+        <div class="s-row">
+          <span class="s-k">Dept</span><span class="s-v">{{ form.value.department || '—' }}</span>
+        </div>
+        <div class="s-row">
+          <span class="s-k">Designation</span
+          ><span class="s-v">{{ form.value.designation || '—' }}</span>
+        </div>
+
+        <div class="summary-badges">
+          <span class="badge" [class.ok]="form.get('firstName')?.valid">Profile</span>
+          <span class="badge" [class.ok]="form.get('role')?.valid">Employment</span>
+          <span class="badge" [class.ok]="!isTeacher() || selectedSubjects().length > 0"
+            >Teaching</span
+          >
+          <span class="badge" [class.ok]="allRequiredDocsProvided()">Docs</span>
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>

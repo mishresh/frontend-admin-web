@@ -1,0 +1,77 @@
+<div class="sidebar-root">
+  <!-- ================= BRAND ================= -->
+  <div class="brand">
+    <div class="logo">VL</div>
+    <div class="brand-text">
+      <div class="title">VidyarthiLekha</div>
+      <div class="subtitle">School ERP</div>
+    </div>
+  </div>
+
+  <!-- ================= NAV ================= -->
+  <nav class="nav">
+    <!-- ===== ERP ===== -->
+    <div class="section">
+      <div class="section-title">ERP</div>
+
+      <a
+        *ngFor="let item of menu.slice(0, 1)"
+        [routerLink]="item.path"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+      >
+        <span class="active-rail"></span>
+        <span class="dot"></span>
+        <span class="label">{{ item.label }}</span>
+      </a>
+    </div>
+
+    <!-- ===== SIS ===== -->
+    <div class="section">
+      <div class="section-title">Student Information</div>
+
+      <a
+        *ngFor="let item of menu.slice(1, 7)"
+        [routerLink]="item.path"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+      >
+        <span class="active-rail"></span>
+        <span class="dot"></span>
+        <span class="label">{{ item.label }}</span>
+      </a>
+    </div>
+
+    <!-- ===== ACADEMICS ===== -->
+    <div class="section">
+      <div class="section-title">Academics</div>
+
+      <a
+        *ngFor="let item of menu.slice(7, 8)"
+        [routerLink]="item.path"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+      >
+        <span class="active-rail"></span>
+        <span class="dot"></span>
+        <span class="label">{{ item.label }}</span>
+      </a>
+    </div>
+
+    <!-- ===== FINANCE ===== -->
+    <div class="section">
+      <div class="section-title">Finance</div>
+
+      <a
+        *ngFor="let item of menu.slice(8)"
+        [routerLink]="item.path"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+      >
+        <span class="active-rail"></span>
+        <span class="dot"></span>
+        <span class="label">{{ item.label }}</span>
+      </a>
+    </div>
+  </nav>
+</div>

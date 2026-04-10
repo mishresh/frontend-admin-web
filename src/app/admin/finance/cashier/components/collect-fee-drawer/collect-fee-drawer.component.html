@@ -1,0 +1,81 @@
+<!-- BACKDROP -->
+<div class="overlay" (click)="step === 'FORM' && cancel()"></div>
+
+<!-- MODAL -->
+<section class="modal" (click)="$event.stopPropagation()">
+  <!-- HEADER -->
+  <header class="modal-header">
+    <div>
+      <h2>Fee Collection</h2>
+      <p class="subtitle">Secure payment & instant receipt</p>
+    </div>
+    <button class="close-btn" (click)="cancel()">✕</button>
+  </header>
+
+  <!-- ================= FORM STEP ================= -->
+  <ng-container *ngIf="step === 'FORM'">
+    <!-- STUDENT CARD -->
+    <section class="student-card">
+      <div class="avatar">
+        {{ student.studentName.charAt(0) }}
+      </div>
+      <div class="details">
+        <strong>{{ student.studentName }}</strong>
+        <div class="muted">Class {{ student.className }}-{{ student.sectionName }}</div>
+        <div class="guardian">{{ student.guardianName }} · {{ student.guardianMobile }}</div>
+      </div>
+    </section>
+
+    <!-- SNAPSHOT -->
+    <section class="snapshot">
+      <div>
+        <span>Total</span>
+        <strong>₹{{ student.totalAmount }}</strong>
+      </div>
+      <div>
+        <span>Paid</span>
+        <strong class="paid">₹{{ student.paidAmount }}</strong>
+      </div>
+      <div class="pending">
+        <span>Pending</span>
+        <strong>₹{{ student.pendingAmount }}</strong>
+      </div>
+    </section>
+
+    <!-- PAYMENT FORM -->
+    <section class="payment-form">
+      <div class="field">
+        <label>Amount to Collect</label>
+        <input type="number" [(ngModel)]="amount" [max]="student.pendingAmount" />
+      </div>
+
+      <div class="field">
+        <label>Payment Mode</label>
+        <select [(ngModel)]="mode">
+          <option value="CASH">Cash</option>
+          <option value="UPI">UPI</option>
+          <option value="BANK">Bank Transfer</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- ACTIONS -->
+    <footer class="actions">
+      <button class="primary" (click)="submit()">Submit & Preview Receipt</button>
+      <button class="secondary" (click)="cancel()">Cancel</button>
+    </footer>
+  </ng-container>
+
+  <!-- ================= RECEIPT STEP ================= -->
+  <ng-container *ngIf="step === 'RECEIPT'">
+    <vl-receipt-preview
+      [student]="student"
+      [amountPaid]="amount"
+      [paymentMode]="mode"
+      [receiptNo]="receiptNo"
+      [printedAt]="printedAt"
+      (closeRequested)="cancel()"
+      (reprintRequested)="handleReprint($event)"
+    ></vl-receipt-preview>
+  </ng-container>
+</section>

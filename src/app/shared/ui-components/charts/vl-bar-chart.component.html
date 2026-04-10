@@ -1,0 +1,7 @@
+<div class="chart-card">
+  <h3 *ngIf="title">{{ title }}</h3>
+
+  <div class="chart-wrapper">
+    <canvas baseChart chartType="bar" [data]="chartData" [options]="chartOptions"> </canvas>
+  </div>
+</div>

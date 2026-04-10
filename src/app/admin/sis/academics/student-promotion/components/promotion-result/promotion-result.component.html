@@ -1,0 +1,52 @@
+<div class="promotion-overlay">
+  <div class="promotion-modal" role="dialog" aria-modal="true">
+    <!-- HEADER -->
+    <div class="header">
+      <div class="success-icon">✓</div>
+      <h2>Promotion Completed Successfully</h2>
+      <p class="subtitle">Academic records have been updated and locked for this batch.</p>
+    </div>
+
+    <!-- SUMMARY -->
+    <div class="summary-grid">
+      <div class="card">
+        <span class="label">Students Promoted</span>
+        <span class="value success">{{ summary.promoted }}</span>
+      </div>
+
+      <div class="card">
+        <span class="label">Excluded</span>
+        <span class="value muted">{{ summary.excluded }}</span>
+      </div>
+
+      <div class="card">
+        <span class="label">Overrides</span>
+        <span class="value warn">{{ summary.overrides }}</span>
+      </div>
+
+      <div class="card">
+        <span class="label">Batch ID</span>
+        <span class="value mono">{{ summary.batchId }}</span>
+      </div>
+    </div>
+
+    <!-- META -->
+    <div class="meta">
+      Academic Year:
+      <strong>{{ summary.fromYear }} → {{ summary.toYear }}</strong>
+    </div>
+
+    <!-- ACTIONS -->
+    <div class="actions">
+      <button class="btn outline" (click)="download.emit()">Download Promotion Report</button>
+
+      <button class="btn primary" (click)="goToTarget.emit()">Go to Target Class</button>
+    </div>
+
+    <!-- FOOTER NOTE -->
+    <div class="footer-note">This promotion batch is immutable and cannot be re-applied.</div>
+
+    <!-- CLOSE -->
+    <button class="close-btn" (click)="close.emit()">×</button>
+  </div>
+</div>

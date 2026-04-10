@@ -1,0 +1,39 @@
+<section class="page" *ngIf="state$ | async as s">
+  <header>
+    <h1>Academic Year Lock</h1>
+    <p class="muted">Lock completed academic years to prevent accidental edits</p>
+  </header>
+
+  <div *ngIf="s.loading" class="loading">Loading academic years…</div>
+
+  <table *ngIf="!s.loading" class="table">
+    <thead>
+      <tr>
+        <th>Academic Year</th>
+        <th>Status</th>
+        <th>Locked At</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <tr *ngFor="let y of s.years">
+        <td>{{ y.year }}</td>
+
+        <td>
+          <span class="badge" [class.locked]="y.locked">
+            {{ y.locked ? 'LOCKED' : 'OPEN' }}
+          </span>
+        </td>
+
+        <td>{{ y.lockedAt || '—' }}</td>
+
+        <td>
+          <button *ngIf="!y.locked" class="btn danger" (click)="lock(y.year)">Lock</button>
+
+          <button *ngIf="y.locked" class="btn ghost" (click)="unlock(y.year)">Unlock</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</section>

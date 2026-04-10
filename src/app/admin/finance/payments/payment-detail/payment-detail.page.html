@@ -1,0 +1,134 @@
+<section class="finance-page" *ngIf="payment">
+  <!-- ================= HEADER ================= -->
+  <header class="page-header">
+    <div class="header-left">
+      <h1>Payment Details</h1>
+      <p class="subtitle">
+        Receipt No:
+        <span class="receipt">{{ payment.receiptNo }}</span>
+      </p>
+    </div>
+
+    <div class="header-actions">
+      <button class="btn secondary" (click)="printReceipt()">Print Receipt</button>
+
+      <button class="btn danger" *ngIf="payment.status === 'SUCCESS'" (click)="openRefund()">
+        Request Refund
+      </button>
+    </div>
+  </header>
+
+  <!-- ================= STATUS STRIP ================= -->
+  <section class="status-strip">
+    <div class="status-pill {{ payment.status | lowercase }}">
+      {{ payment.status }}
+    </div>
+
+    <div class="amount-highlight">₹ {{ payment.amount | number }}</div>
+  </section>
+
+  <!-- ================= STUDENT CONTEXT ================= -->
+  <section class="card">
+    <h3>Student & Guardian</h3>
+
+    <div class="info-grid">
+      <div>
+        <label>Student Name</label>
+        <span>{{ payment.studentName }}</span>
+      </div>
+
+      <div>
+        <label>Class & Section</label>
+        <span>{{ payment.className }}-{{ payment.sectionName }}</span>
+      </div>
+
+      <div>
+        <label>Guardian</label>
+        <span>{{ payment.guardianName }}</span>
+      </div>
+
+      <div>
+        <label>Guardian Mobile</label>
+        <span>{{ payment.guardianMobile || '—' }}</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PAYMENT CONTEXT ================= -->
+  <section class="card">
+    <h3>Payment Information</h3>
+
+    <div class="info-grid">
+      <div>
+        <label>Payment Mode</label>
+        <span>{{ payment.mode }}</span>
+      </div>
+
+      <div>
+        <label>Reference No</label>
+        <span>{{ payment.referenceNo || '—' }}</span>
+      </div>
+
+      <div>
+        <label>Collected By</label>
+        <span>{{ payment.collectedBy || '—' }}</span>
+      </div>
+
+      <div>
+        <label>Payment Date</label>
+        <span>{{ payment.paymentDate | date: 'medium' }}</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FEE DEMAND CONTEXT ================= -->
+  <section class="card fee-impact" *ngIf="feeDemand">
+    <h3>Linked Fee Demand</h3>
+
+    <div class="impact-grid">
+      <div>
+        <label>Fee Demand No</label>
+        <span class="mono">{{ feeDemand.demandNo }}</span>
+      </div>
+
+      <div>
+        <label>Academic Year</label>
+        <span>{{ feeDemand.academicYear }}</span>
+      </div>
+
+      <div>
+        <label>Total Demand</label>
+        <span>₹ {{ feeDemand.totalAmount | number }}</span>
+      </div>
+
+      <div>
+        <label>Paid Amount</label>
+        <span class="positive">₹ {{ feeDemand.paidAmount | number }}</span>
+      </div>
+
+      <div>
+        <label>Outstanding Balance</label>
+        <span class="negative">₹ {{ feeDemand.balanceAmount | number }}</span>
+      </div>
+
+      <div>
+        <label>Status</label>
+        <span class="status-text {{ feeDemand.status | lowercase }}">
+          {{ feeDemand.status }}
+        </span>
+      </div>
+    </div>
+
+    <button class="link" (click)="goToFeeDemand()">View Full Fee Demand Ledger →</button>
+  </section>
+
+  <!-- ================= REFUND MODAL ================= -->
+  <app-refund-request-modal
+    *ngIf="showRefundModal"
+    [payment]="payment"
+    requestedBy="Cashier A"
+    (close)="showRefundModal = false"
+    (submitted)="onRefundSubmitted()"
+  >
+  </app-refund-request-modal>
+</section>

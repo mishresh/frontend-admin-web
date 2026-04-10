@@ -1,0 +1,38 @@
+<div class="overlay">
+  <div class="dialog">
+    <h3>Student Promotion Wizard</h3>
+    <p class="muted">Promote students to next academic year</p>
+
+    <section class="selectors">
+      <label>
+        From Year
+        <select [(ngModel)]="fromYear">
+          <option *ngFor="let y of academicYears" [value]="y">{{ y }}</option>
+        </select>
+      </label>
+
+      <label>
+        To Year
+        <select [(ngModel)]="toYear">
+          <option *ngFor="let y of academicYears" [value]="y">{{ y }}</option>
+        </select>
+      </label>
+    </section>
+
+    <p *ngIf="isTargetLocked()" class="error">🔒 Target year is locked</p>
+
+    <section *ngIf="previewGenerated" class="preview">
+      <p>Promoted: <strong>{{ preview.promoted }}</strong></p>
+      <p>Skipped: <strong>{{ preview.skipped }}</strong></p>
+    </section>
+
+    <p *ngIf="applied" class="success">✔ Student promotion completed</p>
+
+    <div class="actions">
+      <button class="btn ghost" (click)="close.emit()">Close</button>
+      <button class="btn outline" *ngIf="!previewGenerated" (click)="generatePreview()">Preview</button>
+      <button class="btn primary" *ngIf="previewGenerated && !applied"
+        [disabled]="isTargetLocked()" (click)="applyPromotion()">Apply</button>
+    </div>
+  </div>
+</div>

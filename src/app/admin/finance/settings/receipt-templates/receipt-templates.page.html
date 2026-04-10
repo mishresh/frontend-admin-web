@@ -1,0 +1,37 @@
+<section class="finance-page">
+  <header class="page-header">
+    <h1>Receipt Templates</h1>
+    <p class="muted">
+      Configure receipt branding. One template can be marked as default.
+    </p>
+  </header>
+
+  <div class="template-grid">
+    <div
+      class="template-card"
+      *ngFor="let t of templates"
+      [class.default]="t.isDefault"
+    >
+      <header class="card-header">
+        <h3>{{ t.name }}</h3>
+        <button
+          class="btn"
+          [disabled]="t.isDefault"
+          (click)="setDefault(t)"
+        >
+          {{ t.isDefault ? 'Default' : 'Set as Default' }}
+        </button>
+      </header>
+
+      <div class="preview">
+        <div class="logo" [class]="t.logoPosition.toLowerCase()">LOGO</div>
+        <pre class="header">{{ t.headerText }}</pre>
+        <div class="divider"></div>
+        <p class="body">Student: Aarav Sharma</p>
+        <p class="body">Amount: ₹30,000</p>
+        <div class="divider"></div>
+        <pre class="footer">{{ t.footerText }}</pre>
+      </div>
+    </div>
+  </div>
+</section>

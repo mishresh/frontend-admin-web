@@ -1,0 +1,56 @@
+<section class="finance-page">
+  <header class="page-header">
+    <h1>Payment Modes</h1>
+    <p class="muted">
+      Enable or disable payment modes and control reference requirements.
+    </p>
+  </header>
+
+  <table class="finance-table">
+    <thead>
+      <tr>
+        <th>Mode</th>
+        <th>Requires Reference</th>
+        <th>Status</th>
+        <th class="actions">Actions</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <tr *ngFor="let mode of modes">
+        <td>{{ mode.name }}</td>
+
+        <td>
+          <label class="switch">
+            <input
+              type="checkbox"
+              [checked]="mode.requiresReference"
+              (change)="toggleReference(mode)"
+              [disabled]="!mode.active"
+            />
+            <span class="slider"></span>
+          </label>
+        </td>
+
+        <td>
+          <span
+            class="status"
+            [class.active]="mode.active"
+            [class.inactive]="!mode.active"
+          >
+            {{ mode.active ? 'Active' : 'Inactive' }}
+          </span>
+        </td>
+
+        <td class="actions">
+          <button
+            class="link"
+            (click)="toggleActive(mode)"
+          >
+            {{ mode.active ? 'Disable' : 'Enable' }}
+          </button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</section>

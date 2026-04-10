@@ -1,0 +1,25 @@
+<section class="dashboard-page">
+
+  <!-- KPI SECTION -->
+  <vl-kpi-section [kpis]="kpis$ | async"></vl-kpi-section>
+
+  <!-- CHARTS -->
+  <div class="charts-grid">
+
+    <div class="chart-card">
+      <vl-line-chart
+        title="Weekly Attendance Trend"
+        [data]="attendanceChart">
+      </vl-line-chart>
+    </div>
+
+    <div class="chart-card">
+      <vl-bar-chart
+        title="Monthly Revenue"
+        [data]="revenueChart">
+      </vl-bar-chart>
+    </div>
+
+  </div>
+
+</section>

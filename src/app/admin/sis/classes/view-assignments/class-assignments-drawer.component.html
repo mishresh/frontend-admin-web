@@ -1,0 +1,76 @@
+<div class="drawer-overlay" (click)="close.emit()">
+  <aside class="drawer" (click)="$event.stopPropagation()">
+    <!-- HEADER -->
+    <header class="drawer-header">
+      <div class="title">
+        <h3>
+          Class {{ section.className }}
+          <span class="section-chip">{{ section.section }}</span>
+        </h3>
+        <p class="subtitle">Academic Year {{ section.academicYear }}</p>
+      </div>
+
+      <button class="close-btn" (click)="close.emit()">✕</button>
+    </header>
+
+    <!-- HEALTH SUMMARY -->
+    <div class="health-card">
+      <div class="health-item ok" *ngIf="section.classTeacher">✔ Class Teacher Assigned</div>
+
+      <div class="health-item warn" *ngIf="!section.classTeacher">⚠ Class Teacher Missing</div>
+
+      <div class="health-item warn" *ngIf="!section.subjectTeachers?.length">
+        ⚠ Subject Teachers Missing
+      </div>
+    </div>
+
+    <!-- CLASS TEACHER -->
+    <section class="card">
+      <h4>Class Teacher</h4>
+
+      <div *ngIf="section.classTeacher; else noCT" class="person-row">
+        <div class="avatar">
+          {{ section.classTeacher.name[0] }}
+        </div>
+
+        <div class="person-info">
+          <div class="name">{{ section.classTeacher.name }}</div>
+          <div class="meta">ID: {{ section.classTeacher.id }}</div>
+        </div>
+      </div>
+
+      <ng-template #noCT>
+        <div class="empty-state warn">No class teacher assigned</div>
+      </ng-template>
+    </section>
+
+    <!-- SUBJECT TEACHERS -->
+    <section class="card">
+      <h4>Subject Teachers</h4>
+
+      <ng-container *ngIf="section.subjectTeachers?.length; else noSubjects">
+        <div class="subject-row" *ngFor="let t of section.subjectTeachers">
+          <div class="subject">{{ t.subject }}</div>
+          <div class="teacher">
+            <span class="avatar small">{{ t.teacherName[0] }}</span>
+            {{ t.teacherName }}
+          </div>
+        </div>
+      </ng-container>
+
+      <ng-template #noSubjects>
+        <div class="empty-state warn">No subject teachers assigned</div>
+      </ng-template>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="drawer-footer">
+      <p class="hint">
+        Assignments are managed from
+        <strong>Staff → Assignments</strong>
+      </p>
+
+      <button class="btn primary" routerLink="/sis/staff">Go to Staff Assignments</button>
+    </footer>
+  </aside>
+</div>

@@ -1,0 +1,392 @@
+.page {
+  padding: 1.5rem;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.page-header {
+  margin-bottom: 1rem;
+}
+
+.muted {
+  color: #6b7280;
+  font-size: 0.92rem;
+}
+
+/* ================= STEPPER ================= */
+
+.stepper {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: #ffffff;
+  padding: 0.5rem 0.75rem;
+  border-radius: 10px;
+  box-shadow: 0 6px 18px rgba(14, 20, 30, 0.04);
+  cursor: pointer;
+}
+
+.step.active {
+  border: 1px solid #4f46e5;
+  color: #111827;
+}
+
+.step .dot {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #eef2ff;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  color: #4f46e5;
+}
+
+/* ================= LAYOUT ================= */
+
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+/* ================= CARD ================= */
+
+.card {
+  background: #ffffff;
+  padding: 1.25rem;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(2, 6, 23, 0.04);
+  margin-bottom: 1rem;
+}
+
+.card h3 {
+  margin: 0 0 0.25rem 0;
+}
+
+.hint {
+  color: #64748b;
+  margin-bottom: 0.75rem;
+  font-size: 0.9rem;
+}
+
+/* ================= FORM GRID ================= */
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+}
+
+.full {
+  grid-column: span 2;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.95rem;
+  color: #111827;
+}
+
+input,
+select {
+  padding: 0.6rem;
+  border-radius: 8px;
+  border: 1px solid #e6e9ef;
+  font-size: 0.95rem;
+}
+
+input[type='file'] {
+  padding: 0.25rem;
+}
+
+/* ================= SUBJECT SELECTOR (EDIT-STYLE – FINAL) ================= */
+
+.subject-field {
+  grid-column: span 2;
+}
+
+.field-label {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #111827;
+  margin-bottom: 0.25rem;
+}
+
+.field-label .required {
+  color: #dc2626;
+}
+
+/* container */
+.subject-control {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+
+  background: #ffffff;
+  border: 1px solid #e6e9ef;
+  border-radius: 10px;
+  padding: 0.45rem;
+}
+
+/* focus ring */
+.subject-control:focus-within {
+  border-color: #4f46e5;
+  box-shadow: 0 0 0 1px rgba(79, 70, 229, 0.25);
+}
+
+/* chips */
+.subject-control .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.subject-control .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+
+  background: #eef2ff;
+  color: #4338ca;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.subject-control .chip button {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-size: 0.9rem;
+  color: #4338ca;
+}
+
+.subject-control .chip button:hover {
+  color: #1e1b4b;
+}
+
+/* input */
+.subject-input {
+  width: 100%;
+  border: none;
+  outline: none;
+  padding: 0.4rem 0.45rem;
+
+  font-size: 0.95rem;
+}
+
+.subject-input::placeholder {
+  color: #9ca3af;
+}
+
+/* dropdown */
+.subject-dropdown {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 50;
+
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+
+  max-height: 220px;
+  overflow-y: auto;
+
+  list-style: none;
+  padding: 0.25rem 0;
+  margin: 0;
+}
+
+.subject-dropdown li {
+  padding: 0.55rem 0.75rem;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.subject-dropdown li:hover {
+  background: #eef2ff;
+}
+
+/* ================= DOCUMENTS ================= */
+
+.doc-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.doc-slot {
+  background: #fafafa;
+  padding: 0.8rem;
+  border-radius: 8px;
+  border: 1px dashed #eaeef6;
+}
+
+.doc-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.required-dot {
+  color: #dc2626;
+  font-weight: 700;
+  margin-left: 0.4rem;
+}
+
+.doc-meta {
+  margin-top: 0.5rem;
+  color: #6b7280;
+}
+
+/* ================= ACTIONS ================= */
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.btn {
+  padding: 0.55rem 1rem;
+  border-radius: 8px;
+  cursor: pointer;
+  border: none;
+  font-weight: 600;
+}
+
+.btn.primary {
+  background: #4f46e5;
+  color: #ffffff;
+}
+
+.btn.ghost {
+  background: transparent;
+  border: 1px solid #e6e9ef;
+  color: #111827;
+}
+
+.btn.outline {
+  background: #ffffff;
+  border: 1px dashed #d3d6e6;
+  color: #111827;
+}
+
+/* ================= REVIEW ================= */
+
+.review-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.kv {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.k {
+  color: #64748b;
+}
+
+.v {
+  color: #0f172a;
+}
+
+/* ================= SUMMARY ================= */
+
+.summary {
+  position: sticky;
+  top: 90px;
+  background: #ffffff;
+  padding: 1rem;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(2, 6, 23, 0.04);
+}
+
+.summary-head {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 10px;
+  background: #eef2ff;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  color: #4f46e5;
+  font-size: 1.2rem;
+}
+
+.name {
+  font-weight: 700;
+}
+
+.meta {
+  color: #64748b;
+  font-size: 0.9rem;
+}
+
+.summary-body {
+  margin-top: 0.5rem;
+}
+
+.s-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.4rem 0;
+  font-size: 0.9rem;
+}
+
+.summary-badges {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.badge {
+  padding: 0.3rem 0.6rem;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #374151;
+  font-size: 0.8rem;
+}
+
+.badge.ok {
+  background: #e6ffed;
+  color: #0f5132;
+}
+
+/* ================= HELPERS ================= */
+
+.help {
+  color: #64748b;
+  font-size: 0.82rem;
+}

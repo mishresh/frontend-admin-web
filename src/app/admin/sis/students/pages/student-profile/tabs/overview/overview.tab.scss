@@ -1,0 +1,52 @@
+.overview {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* CARD */
+.card {
+  background: #f9fafb;
+  border-radius: 14px;
+  padding: 1rem 1.25rem;
+}
+
+/* HEADER */
+.card h4 {
+  margin: 0 0 0.85rem 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #111827;
+}
+
+/* GRID */
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem 1.25rem;
+}
+
+/* FIELD */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.field.full {
+  grid-column: 1 / -1;
+}
+
+/* LABEL */
+.field label {
+  font-size: 0.75rem;
+  color: #6b7280;
+}
+
+/* VALUE */
+.field span {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #111827;
+  word-break: break-word;
+}

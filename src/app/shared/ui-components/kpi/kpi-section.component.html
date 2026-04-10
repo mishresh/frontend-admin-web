@@ -1,0 +1,16 @@
+<section class="kpi-section">
+  <!-- Skeleton -->
+  <ng-container *ngIf="kpis === null">
+    <div class="kpi-skeleton" *ngFor="let _ of [1, 2, 3, 4]"></div>
+  </ng-container>
+
+  <!-- Empty -->
+  <ng-container *ngIf="kpis?.length === 0">
+    <p class="empty">No metrics available</p>
+  </ng-container>
+
+  <!-- Data -->
+  <ng-container *ngIf="kpis && kpis.length > 0">
+    <vl-kpi-tile *ngFor="let kpi of kpis" [kpi]="kpi"> </vl-kpi-tile>
+  </ng-container>
+</section>

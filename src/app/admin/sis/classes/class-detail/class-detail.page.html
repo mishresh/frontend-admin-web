@@ -1,0 +1,103 @@
+<section class="class-detail">
+  <ng-container *ngIf="class$ | async as cls">
+    <div class="header">
+      <div class="left">
+        <h2>Class {{ cls.className }} • Section {{ cls.section }}</h2>
+        <div class="sub">
+          Teacher: {{ cls.classTeacher?.name || 'Not assigned' }} • AY {{ cls.academicYear }}
+        </div>
+      </div>
+
+      <div class="right">
+        <button class="btn">Take Attendance</button>
+        <button class="btn outline">Message Class</button>
+        <a class="btn primary" routerLink="/sis/classes">Back</a>
+      </div>
+    </div>
+  </ng-container>
+
+  <div class="toolbar">
+    <input
+      class="search"
+      placeholder="Search student / admission no / guardian"
+      [(ngModel)]="filter"
+    />
+    <label>
+      <input type="checkbox" [(ngModel)]="showOnlyAbsent" />
+      Show absent
+    </label>
+  </div>
+
+  <div class="roster-table">
+    <table>
+      <thead>
+        <tr>
+          <th></th>
+          <th>Admission</th>
+          <th>Name</th>
+          <th>Roll</th>
+          <th>Guardian</th>
+          <th>Tags</th>
+          <th>Attendance</th>
+          <th>Fees</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <ng-container *ngIf="roster$ | async as list">
+          <tr
+            *ngFor="let s of list"
+            (click)="openProfile(s)"
+            [class.dim]="showOnlyAbsent && s.attendanceToday !== 'A'"
+          >
+            <td>
+              <div class="avatar">
+                <img *ngIf="s.photoUrl; else initials" [src]="s.photoUrl" />
+                <ng-template #initials>
+                  <div class="initial">{{ s.studentName[0] }}</div>
+                </ng-template>
+              </div>
+            </td>
+
+            <td class="muted">{{ s.admissionNo }}</td>
+
+            <td>
+              <strong>{{ s.studentName }}</strong>
+              <div class="meta">{{ s.gender }} • {{ s.dob }}</div>
+            </td>
+
+            <td>{{ s.rollNo || '—' }}</td>
+
+            <td>
+              {{ s.primaryGuardian?.name }}
+              <div class="meta">{{ s.primaryGuardian?.mobile }}</div>
+            </td>
+
+            <td>
+              <span class="tag" *ngFor="let t of s.tags">{{ t }}</span>
+              <span *ngIf="s.docsPending" class="badge danger">
+                {{ s.docsPending }}
+              </span>
+            </td>
+
+            <td>
+              <span
+                class="att"
+                [class.present]="s.attendanceToday === 'P'"
+                [class.absent]="s.attendanceToday === 'A'"
+              >
+                {{ s.attendanceToday ?? '-' }}
+              </span>
+            </td>
+
+            <td>
+              <span [class.due]="s.feeStatus === 'DUE'">
+                {{ s.feeStatus }}
+              </span>
+            </td>
+          </tr>
+        </ng-container>
+      </tbody>
+    </table>
+  </div>
+</section>

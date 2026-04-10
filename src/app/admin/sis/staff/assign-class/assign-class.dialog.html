@@ -1,0 +1,122 @@
+<div class="overlay">
+  <div class="dialog">
+    <!-- HEADER -->
+    <header class="dialog-header">
+      <div class="avatar">{{ staff.displayName[0] }}</div>
+
+      <div>
+        <h3>Assign Teaching Responsibility</h3>
+        <p class="muted">{{ staff.displayName }} • {{ staff.employeeId }}</p>
+      </div>
+    </header>
+
+    <!-- ================= CURRENT ASSIGNMENTS ================= -->
+    <section class="timeline">
+      <h4>Current Assignments</h4>
+
+      <ng-container *ngIf="staff.classAssignments?.length; else none">
+        <div
+          class="timeline-item"
+          *ngFor="let a of staff.classAssignments; let i = index"
+          [class.locked]="isAssignmentLocked(a)"
+        >
+          <div class="dot"></div>
+
+          <div class="content">
+            <div class="top">
+              <strong>{{ a.academicYear }}</strong>
+              <span class="pill">{{ a.role }}</span>
+              <span *ngIf="a.subject" class="pill ghost">{{ a.subject }}</span>
+            </div>
+
+            <div class="bottom">Class {{ a.classId }} – Section {{ a.section }}</div>
+          </div>
+
+          <div class="actions">
+            <span *ngIf="isAssignmentLocked(a)" class="lock">🔒 Locked</span>
+
+            <button *ngIf="!isAssignmentLocked(a)" class="link danger" (click)="askRemove(i)">
+              Remove
+            </button>
+          </div>
+        </div>
+      </ng-container>
+
+      <ng-template #none>
+        <p class="muted">No class assignments yet</p>
+      </ng-template>
+    </section>
+
+    <!-- ================= ADD ASSIGNMENT ================= -->
+    <section class="add-card">
+      <h4>Add New Assignment</h4>
+      <p class="hint">Assign teaching responsibility for the selected academic year.</p>
+
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <div class="grid">
+          <label>
+            Academic Year *
+            <select formControlName="academicYear">
+              <option *ngFor="let y of academicYears" [value]="y">{{ y }}</option>
+            </select>
+          </label>
+
+          <label>
+            Class *
+            <select formControlName="classId">
+              <option value="">— Select —</option>
+              <option *ngFor="let c of classes" [value]="c">{{ c }}</option>
+            </select>
+          </label>
+
+          <label>
+            Section *
+            <select formControlName="section">
+              <option value="">— Select —</option>
+              <option *ngFor="let s of sections" [value]="s">{{ s }}</option>
+            </select>
+          </label>
+
+          <label>
+            Role *
+            <select formControlName="role">
+              <option value="CLASS_TEACHER">Class Teacher</option>
+              <option value="SUBJECT_TEACHER">Subject Teacher</option>
+              <option value="ASSISTANT">Assistant</option>
+            </select>
+          </label>
+
+          <label *ngIf="form.value.role === 'SUBJECT_TEACHER'">
+            Subject *
+            <select formControlName="subject">
+              <option value="">— Select —</option>
+              <option *ngFor="let s of subjects" [value]="s">{{ s }}</option>
+            </select>
+          </label>
+        </div>
+
+        <!-- LOCK INFO -->
+        <div *ngIf="isLockedYear()" class="callout lock">
+          🔒 This academic year is finalized. Editing is disabled.
+        </div>
+
+        <!-- CONFLICT INFO -->
+        <div *ngIf="duplicateIndex !== null" class="callout conflict">
+          ⚠ A similar assignment already exists.
+          <div class="inline-actions">
+            <button type="button" class="btn ghost" (click)="cancelReplace()">Cancel</button>
+            <button type="button" class="btn danger" (click)="confirmReplace()">Replace</button>
+          </div>
+        </div>
+
+        <!-- ACTIONS -->
+        <div class="actions">
+          <button type="button" class="btn ghost" (click)="close.emit()">Close</button>
+          <button class="btn primary" type="submit" [disabled]="form.invalid || isLockedYear()">
+            Assign Class
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+</div>

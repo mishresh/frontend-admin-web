@@ -1,0 +1,43 @@
+<div class="filters-toolbar">
+  <!-- 🔍 Search -->
+  <div class="search-box">
+    <span class="icon">🔍</span>
+    <input
+      type="text"
+      placeholder="Search name or admission no"
+      [(ngModel)]="filters.q"
+      (input)="emit()"
+    />
+  </div>
+
+  <!-- Filters -->
+  <div class="filters">
+    <select [(ngModel)]="filters.status" (change)="emit()">
+      <option value="">Status</option>
+      <option>ACTIVE</option>
+      <option>INACTIVE</option>
+      <option>REPEATER</option>
+    </select>
+
+    <select [(ngModel)]="filters.gender" (change)="emit()">
+      <option value="">Gender</option>
+      <option>M</option>
+      <option>F</option>
+    </select>
+
+    <select [(ngModel)]="filters.fee" (change)="emit()">
+      <option value="">Fee</option>
+      <option>PAID</option>
+      <option>PENDING</option>
+    </select>
+
+    <select [(ngModel)]="filters.result" (change)="emit()">
+      <option value="">Result</option>
+      <option>PASS</option>
+      <option>FAIL</option>
+    </select>
+  </div>
+
+  <!-- Reset -->
+  <button class="reset-btn" (click)="reset()">Reset</button>
+</div>

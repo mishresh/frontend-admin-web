@@ -1,0 +1,35 @@
+:host { display: block; height: 100vh; }
+
+.shell {
+  height: 100vh;
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  background: #f8fafc;
+}
+
+.sidebar {
+  height: 100vh;
+  position: sticky;
+  top: 0;
+  overflow: hidden;
+}
+
+.main {
+  height: 100vh;
+  display: grid;
+  grid-template-rows: 64px 1fr 40px;
+  overflow: hidden;
+}
+
+.topbar { position: sticky; top: 0; z-index: 10; }
+
+.content {
+  overflow: auto;
+  padding: 20px;
+}
+
+/* Mobile: sidebar becomes hidden (later we add hamburger toggle) */
+@media (max-width: 1024px) {
+  .shell { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+}

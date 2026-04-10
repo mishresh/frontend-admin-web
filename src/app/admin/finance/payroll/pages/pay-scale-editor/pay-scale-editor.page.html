@@ -1,0 +1,22 @@
+<h2>Pay Scale</h2>
+
+<label>Name</label>
+<input [(ngModel)]="model.name">
+
+<label>Effective From</label>
+<input type="date" [(ngModel)]="model.effectiveFrom">
+
+<label>Gross Salary</label>
+<input type="number" [(ngModel)]="model.defaultGross">
+
+<h4>Split</h4>
+<label>Basic %</label>
+<input type="number" [(ngModel)]="model.components.basicPct">
+
+<label>HRA %</label>
+<input type="number" [(ngModel)]="model.components.hraPct">
+
+<label>Allowances %</label>
+<input type="number" [(ngModel)]="model.components.allowancesPct">
+
+<button (click)="save()">Save</button>

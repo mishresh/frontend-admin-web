@@ -1,0 +1,62 @@
+<div class="overlay">
+  <div class="promotion-modal" role="dialog" aria-modal="true">
+    <!-- HEADER -->
+    <header class="modal-header">
+      <div class="title-row">
+        <span class="icon">🔒</span>
+        <h2>Final Promotion Review</h2>
+      </div>
+      <p class="subtitle">Review carefully. This action permanently updates academic records.</p>
+    </header>
+
+    <!-- BODY (SCROLLABLE) -->
+    <div class="modal-body">
+      <!-- CLASS FLOW -->
+      <section class="class-flow">
+        <div class="pill from">
+          <span>FROM</span>
+          <strong>{{ context.fromClass }}{{ context.fromSection }}</strong>
+        </div>
+
+        <span class="arrow">→</span>
+
+        <div class="pill to">
+          <span>TO</span>
+          <strong>{{ context.toClass }}{{ context.toSection }}</strong>
+        </div>
+      </section>
+
+      <!-- SUMMARY -->
+      <section class="summary-grid">
+        <div class="card neutral">
+          <span>Total</span>
+          <strong>{{ summary.totalLoaded }}</strong>
+        </div>
+        <div class="card success">
+          <span>Promoted</span>
+          <strong>{{ summary.toPromote }}</strong>
+        </div>
+        <div class="card warning">
+          <span>Excluded</span>
+          <strong>{{ summary.excluded }}</strong>
+        </div>
+        <div class="card info">
+          <span>Overrides</span>
+          <strong>{{ summary.overrides }}</strong>
+        </div>
+      </section>
+
+      <!-- DANGER -->
+      <div class="danger-box">
+        <strong>⚠ Irreversible Action</strong>
+        <p>Promotion history will be locked and audited. This cannot be undone.</p>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="modal-footer">
+      <button class="btn cancel" (click)="cancel.emit()">Cancel</button>
+      <button class="btn confirm" (click)="confirm.emit()">Confirm Promotion</button>
+    </footer>
+  </div>
+</div>

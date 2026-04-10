@@ -1,0 +1,89 @@
+<section class="modal-overlay">
+  <div class="modal">
+    <!-- ================= HEADER ================= -->
+    <header class="modal-header">
+      <div>
+        <h2>Refund Request</h2>
+        <p class="subtitle">Submit a refund request for finance approval</p>
+      </div>
+
+      <button class="close-btn" (click)="close.emit()">×</button>
+    </header>
+
+    <!-- ================= PAYMENT CONTEXT ================= -->
+    <section class="context-card">
+      <div class="context-item">
+        <label>Receipt No</label>
+        <strong class="mono">{{ payment.receiptNo }}</strong>
+      </div>
+
+      <div class="context-item">
+        <label>Student</label>
+        <strong>{{ payment.studentName }}</strong>
+        <span class="muted"> {{ payment.className }}-{{ payment.sectionName }} </span>
+      </div>
+
+      <div class="context-item highlight">
+        <label>Paid Amount</label>
+        <strong class="amount"> ₹ {{ payment.amount | number }} </strong>
+      </div>
+    </section>
+
+    <!-- ================= FORM ================= -->
+    <section class="form-card">
+      <!-- Refund Amount -->
+      <div class="field">
+        <label>Refund Amount</label>
+
+        <div class="amount-input">
+          <span class="currency">₹</span>
+          <input
+            type="number"
+            [(ngModel)]="refundAmount"
+            [max]="maxRefund"
+            placeholder="Enter amount to refund"
+          />
+        </div>
+
+        <small class="helper"> Maximum refundable: ₹ {{ maxRefund | number }} </small>
+      </div>
+
+      <!-- Reason -->
+      <div class="field">
+        <label>Refund Reason</label>
+        <select [(ngModel)]="reason">
+          <option value="">Select a reason</option>
+          <option *ngFor="let r of reasons" [value]="r">
+            {{ r }}
+          </option>
+        </select>
+      </div>
+
+      <!-- Custom Reason -->
+      <div class="field" *ngIf="reason === 'Other'">
+        <label>Detailed Explanation</label>
+        <textarea
+          rows="3"
+          [(ngModel)]="customReason"
+          placeholder="Provide a clear justification for audit"
+        ></textarea>
+      </div>
+
+      <!-- AUDIT NOTICE -->
+      <div class="audit-note">
+        <strong>Important:</strong>
+        This request will be reviewed by the finance team. No money will be refunded until approval
+        is granted.
+      </div>
+    </section>
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="modal-footer">
+      <button class="btn secondary" (click)="close.emit()">Cancel</button>
+
+      <button class="btn danger" [disabled]="submitting" (click)="submit()">
+        Submit for Approval
+      </button>
+    </footer>
+  </div>
+</section>

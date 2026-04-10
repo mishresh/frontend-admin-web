@@ -1,0 +1,160 @@
+/* OVERLAY */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 23, 0.7);
+  backdrop-filter: blur(6px);
+  z-index: 1000;
+}
+
+/* MODAL */
+.modal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: 460px;
+  max-width: calc(100vw - 32px);
+  transform: translate(-50%, -50%);
+  background: #ffffff;
+  border-radius: 22px;
+  padding: 22px 24px;
+  z-index: 1001;
+  box-shadow: 0 40px 90px rgba(0, 0, 0, 0.35);
+}
+
+/* HEADER */
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+  }
+
+  .subtitle {
+    font-size: 13px;
+    color: #6b7280;
+  }
+
+  .close-btn {
+    border: none;
+    background: none;
+    font-size: 20px;
+    cursor: pointer;
+  }
+}
+
+/* STUDENT CARD */
+.student-card {
+  display: flex;
+  gap: 14px;
+  margin: 18px 0;
+  padding: 14px;
+  background: #f8fafc;
+  border-radius: 14px;
+
+  .avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #2563eb;
+    color: white;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .details {
+    .muted {
+      font-size: 13px;
+      color: #6b7280;
+    }
+
+    .guardian {
+      font-size: 13px;
+      color: #374151;
+    }
+  }
+}
+
+/* SNAPSHOT */
+.snapshot {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+
+  div {
+    padding: 12px;
+    border-radius: 12px;
+    background: #f9fafb;
+    text-align: center;
+    font-size: 13px;
+  }
+
+  .paid {
+    color: #15803d;
+    font-weight: 600;
+  }
+
+  .pending {
+    background: #fef2f2;
+    color: #b91c1c;
+    font-weight: 600;
+  }
+}
+
+/* FORM */
+.payment-form {
+  display: flex;
+  gap: 12px;
+
+  .field {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    label {
+      font-size: 12px;
+      color: #6b7280;
+    }
+
+    input,
+    select {
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #d1d5db;
+      font-size: 14px;
+    }
+  }
+}
+
+/* ACTIONS (FORM ONLY) */
+.actions {
+  margin-top: 22px;
+  display: flex;
+  gap: 12px;
+
+  .primary {
+    flex: 1;
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 12px;
+    border-radius: 14px;
+    font-weight: 500;
+  }
+
+  .secondary {
+    flex: 1;
+    background: #e5e7eb;
+    border: none;
+    padding: 12px;
+    border-radius: 14px;
+  }
+}

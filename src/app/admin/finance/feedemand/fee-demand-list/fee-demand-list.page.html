@@ -1,0 +1,132 @@
+<section class="finance-page">
+  <!-- ================= HEADER ================= -->
+  <header class="page-header">
+    <div class="title">
+      <h1>Fee Demand Ledger</h1>
+      <p class="muted">
+        System-generated student fee demands.
+        <strong>Issued demands are final and non-editable.</strong>
+      </p>
+    </div>
+
+    <button class="btn primary" (click)="showBulkModal = true">+ Generate Fee Demands</button>
+  </header>
+
+  <!-- ================= KPI STRIP ================= -->
+  <section class="kpi-strip">
+    <div class="kpi">
+      <label>Total Demand</label>
+      <span>₹ {{ totalDemand | number }}</span>
+    </div>
+
+    <div class="kpi success">
+      <label>Collected</label>
+      <span>₹ {{ totalCollected | number }}</span>
+    </div>
+
+    <div class="kpi warning">
+      <label>Outstanding</label>
+      <span>₹ {{ totalOutstanding | number }}</span>
+    </div>
+
+    <div class="kpi danger">
+      <label>Overdue Cases</label>
+      <span>{{ overdueCount }}</span>
+    </div>
+  </section>
+
+  <!-- ================= FILTER BAR ================= -->
+  <section class="filter-bar">
+    <input
+      type="text"
+      placeholder="Search by Student / Guardian / Admission No"
+      [(ngModel)]="filterText"
+      (input)="applyFilters()"
+    />
+
+    <select [(ngModel)]="filterClass" (change)="applyFilters()">
+      <option value="">All Classes</option>
+      <option value="1">Class 1</option>
+      <option value="2">Class 2</option>
+      <option value="3">Class 3</option>
+    </select>
+
+    <select [(ngModel)]="filterStatus" (change)="applyFilters()">
+      <option value="">All Status</option>
+      <option value="ISSUED">Issued</option>
+      <option value="PARTIALLY_PAID">Partially Paid</option>
+      <option value="PAID">Paid</option>
+      <option value="OVERDUE">Overdue</option>
+      <option value="CANCELLED">Cancelled</option>
+    </select>
+  </section>
+
+  <!-- ================= TABLE ================= -->
+  <section class="table-card">
+    <table class="finance-table">
+      <thead>
+        <tr>
+          <th>Demand No</th>
+          <th>Student</th>
+          <th>Due Date</th>
+          <th class="right">Total</th>
+          <th class="right">Paid</th>
+          <th class="right">Balance</th>
+          <th>Status</th>
+          <th class="right">Action</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <!-- 🔟 ONLY 10 RECORDS PER PAGE -->
+        <tr *ngFor="let d of filtered | slice: 0 : 10">
+          <td class="mono strong">{{ d.demandNo }}</td>
+
+          <td>
+            <div class="student">
+              <div class="name">{{ d.studentName }}</div>
+              <div class="sub">
+                {{ d.guardianName }} · {{ d.admissionNo }} · Class {{ d.className }}
+              </div>
+            </div>
+          </td>
+
+          <td>{{ d.dueDate | date: 'mediumDate' }}</td>
+
+          <td class="right">₹ {{ d.totalAmount | number }}</td>
+          <td class="right">₹ {{ d.paidAmount | number }}</td>
+
+          <td class="right balance">₹ {{ d.balanceAmount | number }}</td>
+
+          <td>
+            <span class="status-pill" [ngClass]="d.status.toLowerCase()">
+              {{ d.status }}
+            </span>
+          </td>
+
+          <td class="right">
+            <button class="btn link" (click)="open(d)">View Ledger →</button>
+          </td>
+        </tr>
+
+        <tr *ngIf="filtered.length === 0">
+          <td colspan="8" class="empty">No fee demands found for selected criteria</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- ================= PAGINATION FOOTER ================= -->
+    <footer class="pagination-footer">
+      <span class="muted"> Showing <strong>1–10</strong> of {{ filtered.length }} demands </span>
+
+      <div class="pager">
+        <button class="btn ghost" disabled>← Previous</button>
+        <button class="btn ghost">Next →</button>
+      </div>
+    </footer>
+  </section>
+
+  <!-- ================= BULK GENERATE MODAL ================= -->
+  <app-bulk-generate-modal *ngIf="showBulkModal" (close)="showBulkModal = false">
+  </app-bulk-generate-modal>
+</section>

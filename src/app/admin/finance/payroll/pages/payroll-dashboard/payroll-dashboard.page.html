@@ -1,0 +1,72 @@
+<section class="finance-page">
+  <!-- HEADER -->
+  <header class="page-header">
+    <div>
+      <h1>Payroll Dashboard</h1>
+      <p class="muted">Generate, review and release staff salaries</p>
+    </div>
+
+    <div class="header-actions">
+      <button class="btn-outline">Export CSV</button>
+      <button class="btn primary" (click)="openGenerate()">Generate Payroll</button>
+    </div>
+  </header>
+
+  <!-- EMPTY STATE -->
+  <section *ngIf="runs.length === 0" class="card empty">
+    <h3>No payroll generated yet</h3>
+    <p class="muted">
+      Generate payroll for the current month to calculate salaries based on attendance.
+    </p>
+    <button class="btn primary" (click)="openGenerate()">Generate Payroll</button>
+  </section>
+
+  <!-- PAYROLL RUNS -->
+  <section *ngIf="runs.length > 0" class="card">
+    <h3>Payroll Runs</h3>
+
+    <table class="payroll-table">
+      <thead>
+        <tr>
+          <th>Month</th>
+          <th>Status</th>
+          <th>Staff</th>
+          <th>Net Payout</th>
+          <th></th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let r of runs">
+          <td>{{ r.month }}</td>
+
+          <td>
+            <span
+              class="status-pill"
+              [class.draft]="r.status === 'DRAFT'"
+              [class.approved]="r.status === 'APPROVED'"
+              [class.paid]="r.status === 'PAID'"
+            >
+              {{ r.status }}
+            </span>
+          </td>
+
+          <td>{{ r.entries.length }}</td>
+
+          <td>₹ {{ format(totalNet(r)) }}</td>
+
+          <td class="action">
+            <button class="link" (click)="openRun(r)">Open</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+</section>
+
+<!-- GENERATE MODAL -->
+<vl-generate-payroll-modal
+  *ngIf="showGenerateModal"
+  (generatePayroll)="generatePayroll($event)"  
+  (close)="closeGenerate()"
+></vl-generate-payroll-modal>

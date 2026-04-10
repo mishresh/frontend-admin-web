@@ -1,0 +1,152 @@
+<section class="finance-page" *ngIf="run as r">
+  <!-- HEADER -->
+  <header class="page-header">
+    <div>
+      <h1>Payroll Run</h1>
+      <p class="muted">Attendance-based salary calculation · {{ r.month }}</p>
+    </div>
+
+    <span class="status"
+      [class.draft]="r.status === 'DRAFT'"
+      [class.approved]="r.status === 'APPROVED'"
+      [class.paid]="r.status === 'PAID'"
+      [class.locked]="r.status === 'LOCKED'">
+      {{ r.status }}
+    </span>
+  </header>
+
+  <!-- SUMMARY -->
+  <section class="summary-bar">
+    <div class="summary-card">
+      <label>Total Staff</label>
+      <strong>{{ totalStaff }}</strong>
+    </div>
+
+    <div class="summary-card">
+      <label>Gross Salary</label>
+      <strong>₹ {{ format(totalGross) }}</strong>
+    </div>
+
+    <div class="summary-card danger">
+      <label>LOP Deduction</label>
+      <strong>₹ {{ format(totalLopDeduction) }}</strong>
+    </div>
+
+    <div class="summary-card success">
+      <label>Net Payable</label>
+      <strong>₹ {{ format(totalNet) }}</strong>
+    </div>
+  </section>
+
+  <!-- TABLE -->
+  <div class="table-wrapper">
+    <table class="payroll-table">
+      <thead>
+        <tr>
+          <th>Staff</th>
+          <th>Role</th>
+          <th>WD</th>
+          <th>P</th>
+          <th>LOP</th>
+          <th>Gross</th>
+          <th>Net Pay</th>
+          <th>Status</th>
+          <th class="action">Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let e of r.entries">
+          <td>
+            <div class="staff">
+              <div class="name">{{ e.staffName }}</div>
+              <div class="muted">{{ e.staffId }}</div>
+            </div>
+          </td>
+
+          <td>{{ e.role }}</td>
+
+          <td>{{ e.attendance.workingDays }}</td>
+          <td>{{ e.attendance.presentDays }}</td>
+          <td class="lop">{{ e.attendance.lopDays }}</td>
+
+          <td>₹ {{ format(e.earnings.gross) }}</td>
+          <td class="net">₹ {{ format(e.netPay) }}</td>
+
+          <td>
+            <span class="row-status"
+              [class.pending]="e.status === 'PENDING'"
+              [class.paid]="e.status === 'PAID'">
+              {{ e.status }}
+            </span>
+          </td>
+
+          <td class="action">
+            <button class="link" (click)="openBreakdown(e)">View Salary</button>
+
+            <button class="link"
+              *ngIf="r.status === 'DRAFT'"
+              (click)="openAdjust(e)">
+              Adjust
+            </button>
+
+            <button class="link"
+              *ngIf="r.status === 'PAID'"
+              (click)="viewPayslip(e)">
+              Payslip
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ACTION BAR -->
+  <footer class="action-bar">
+    <button class="btn primary"
+      *ngIf="r.status === 'DRAFT'"
+      (click)="approve()">
+      Approve Payroll
+    </button>
+
+    <button class="btn success"
+      *ngIf="r.status === 'APPROVED'"
+      (click)="releasePayments()">
+      Release Payments
+    </button>
+
+    <span *ngIf="r.status === 'PAID'" class="done">
+      Payroll completed & locked
+    </span>
+  </footer>
+</section>
+
+<!-- BREAKDOWN MODAL -->
+<div class="modal-overlay" *ngIf="selectedEntry" (click)="closeBreakdown()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <header class="modal-header">
+      <div>
+        <h3>{{ selectedEntry.staffName }}</h3>
+        <p class="muted">{{ selectedEntry.role }}</p>
+      </div>
+      <button class="close" (click)="closeBreakdown()">✕</button>
+    </header>
+
+    <section class="modal-body">
+      <app-salary-breakdown
+        [earnings]="earningsOf(selectedEntry)"
+        [deductions]="deductionsOf(selectedEntry)"
+        [workingDays]="selectedEntry.attendance.workingDays"
+        [lopDays]="selectedEntry.attendance.lopDays">
+      </app-salary-breakdown>
+    </section>
+  </div>
+</div>
+
+<!-- ADJUST MODAL -->
+<vl-adjust-salary-modal
+  *ngIf="adjustingEntry"
+  [entry]="adjustingEntry"
+  (save)="onSalaryAdjusted($event)"
+  (close)="closeAdjust()">
+</vl-adjust-salary-modal>

@@ -1,0 +1,169 @@
+<section class="payslip-page" *ngIf="payslip">
+  <!-- HEADER -->
+  <header class="payslip-header">
+    <div>
+      <h1>Payslip</h1>
+      <p class="muted">{{ payslip.month }} · {{ payslip.id }}</p>
+    </div>
+
+    <button class="btn ghost" (click)="print()">Print</button>
+  </header>
+
+  <!-- SCHOOL BRAND -->
+  <section class="brand">
+    <h2>VidyarthiLekha Public School</h2>
+    <p>Kanpur · Uttar Pradesh</p>
+  </section>
+
+  <!-- STAFF INFO -->
+  <section class="card grid-2">
+    <div>
+      <label>Employee Name</label>
+      <div class="value">{{ payslip.staffName }}</div>
+    </div>
+    <div>
+      <label>Employee ID</label>
+      <div class="value">{{ payslip.staffId }}</div>
+    </div>
+    <div>
+      <label>Role</label>
+      <div class="value">{{ payslip.role }}</div>
+    </div>
+    <div>
+      <label>Department</label>
+      <div class="value">{{ payslip.department }}</div>
+    </div>
+  </section>
+
+  <!-- ATTENDANCE SUMMARY -->
+  <section class="card attendance">
+    <h3>Attendance Summary</h3>
+    <div class="grid-5">
+      <div>
+        <label>Working Days</label><strong>{{ payslip.attendance.workingDays }}</strong>
+      </div>
+      <div>
+        <label>Present</label><strong>{{ payslip.attendance.presentDays }}</strong>
+      </div>
+      <div>
+        <label>Leave</label><strong>{{ payslip.attendance.leaveDays }}</strong>
+      </div>
+      <div class="lop">
+        <label>LOP Days</label><strong>{{ payslip.attendance.lopDays }}</strong>
+      </div>
+      <div>
+        <label>Payable Days</label><strong>{{ payslip.attendance.payableDays }}</strong>
+      </div>
+    </div>
+  </section>
+
+  <!-- SALARY BREAKDOWN -->
+  <section class="card">
+    <h3>Salary Breakdown</h3>
+
+    <table class="salary-table">
+      <thead>
+        <tr>
+          <th>Earnings</th>
+          <th class="right">Amount (₹)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Basic Salary</td>
+          <td class="right">{{ format(payslip.earnings.basic) }}</td>
+        </tr>
+        <tr *ngIf="payslip.earnings.hra">
+          <td>HRA</td>
+          <td class="right">{{ format(payslip.earnings.hra) }}</td>
+        </tr>
+        <tr *ngIf="payslip.earnings.allowances">
+          <td>Allowances</td>
+          <td class="right">{{ format(payslip.earnings.allowances) }}</td>
+        </tr>
+        <tr *ngIf="payslip.earnings.incentives">
+          <td>Incentives</td>
+          <td class="right">{{ format(payslip.earnings.incentives) }}</td>
+        </tr>
+        <tr *ngIf="payslip.earnings.arrears">
+          <td>Arrears</td>
+          <td class="right">{{ format(payslip.earnings.arrears) }}</td>
+        </tr>
+
+        <tr class="subtotal">
+          <td>Total Earnings</td>
+          <td class="right">{{ format(totalEarnings()) }}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <table class="salary-table deductions">
+      <thead>
+        <tr>
+          <th>Deductions</th>
+          <th class="right">Amount (₹)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngIf="payslip.deductions.pf">
+          <td>Provident Fund (PF)</td>
+          <td class="right negative">{{ format(payslip.deductions.pf) }}</td>
+        </tr>
+        <tr *ngIf="payslip.deductions.esi">
+          <td>ESI</td>
+          <td class="right negative">{{ format(payslip.deductions.esi) }}</td>
+        </tr>
+        <tr *ngIf="payslip.deductions.tds">
+          <td>TDS</td>
+          <td class="right negative">{{ format(payslip.deductions.tds) }}</td>
+        </tr>
+        <tr *ngIf="payslip.deductions.lop">
+          <td>Loss of Pay</td>
+          <td class="right negative">{{ format(payslip.deductions.lop) }}</td>
+        </tr>
+        <tr *ngIf="payslip.deductions.advanceRecovery">
+          <td>Advance Recovery</td>
+          <td class="right negative">{{ format(payslip.deductions.advanceRecovery) }}</td>
+        </tr>
+
+        <tr class="subtotal">
+          <td>Total Deductions</td>
+          <td class="right negative">{{ format(totalDeductions()) }}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="net-pay">
+      <span>Net Pay</span>
+      <strong>₹ {{ format(payslip.netPay) }}</strong>
+    </div>
+  </section>
+
+  <!-- PAYMENT INFO -->
+  <section class="card grid-2">
+    <div>
+      <label>Payment Mode</label>
+      <div class="value">{{ payslip.paymentMode }}</div>
+    </div>
+    <div>
+      <label>Bank Reference</label>
+      <div class="value">{{ payslip.bankRef || '-' }}</div>
+    </div>
+    <div>
+      <label>Generated On</label>
+      <div class="value">{{ payslip.audit.generatedAt | date: 'medium' }}</div>
+    </div>
+    <div>
+      <label>Paid On</label>
+      <div class="value">{{ payslip.audit.paidAt | date: 'medium' }}</div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <p>
+      This is a system-generated payslip. Salary once paid is final and subject to school payroll
+      policies.
+    </p>
+  </footer>
+</section>

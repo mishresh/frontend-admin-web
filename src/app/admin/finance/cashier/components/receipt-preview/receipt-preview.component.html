@@ -1,0 +1,87 @@
+<!-- ===== RECEIPT (PRINT AREA ONLY) ===== -->
+<section class="receipt" #printArea>
+  <!-- SCHOOL BRAND -->
+  <div class="school">
+    <img src="assets/school-logo.png" alt="School Logo" />
+    <h2>VidyarthiLekha Public School</h2>
+    <p class="tagline">Sector 12, Kanpur · Uttar Pradesh</p>
+  </div>
+
+  <hr />
+
+  <!-- META -->
+  <div class="meta">
+    <div>
+      <span>Receipt No</span>
+      <strong>{{ receiptNo }}</strong>
+    </div>
+    <div class="right">
+      <span>Date</span>
+      <strong>{{ printedAt | date: 'dd MMM yyyy, hh:mm a' }}</strong>
+    </div>
+  </div>
+
+  <hr />
+
+  <!-- STUDENT -->
+  <div class="section">
+    <div class="row">
+      <span>Student</span>
+      <strong>{{ student.studentName }}</strong>
+    </div>
+    <div class="row">
+      <span>Class</span>
+      <strong>{{ student.className }}-{{ student.sectionName }}</strong>
+    </div>
+    <div class="row">
+      <span>Guardian</span>
+      <strong>{{ student.guardianName }}</strong>
+    </div>
+  </div>
+
+  <hr />
+
+  <!-- PAYMENT -->
+  <div class="section">
+    <div class="row">
+      <span>Total Fee</span>
+      <strong>₹{{ student.totalAmount }}</strong>
+    </div>
+    <div class="row">
+      <span>Paid Now</span>
+      <strong class="paid">₹{{ amountPaid }}</strong>
+    </div>
+    <div class="row">
+      <span>Balance</span>
+      <strong class="pending"> ₹{{ student.pendingAmount - amountPaid }} </strong>
+    </div>
+    <div class="row">
+      <span>Payment Mode</span>
+      <strong>{{ paymentMode }}</strong>
+    </div>
+  </div>
+
+  <hr />
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <p class="success">Payment received successfully</p>
+    <p class="small">This is a system generated receipt</p>
+    <div class="sign">Authorised Signature</div>
+  </div>
+</section>
+
+<!-- ===== ACTIONS (UI ONLY) ===== -->
+<footer class="preview-actions">
+  <button class="secondary" (click)="close()">Close</button>
+  <button class="secondary" (click)="isReprint = true">Reprint</button>
+  <button class="primary" (click)="print()">Print</button>
+  <button class="primary" (click)="downloadPdf()">Download PDF</button>
+</footer>
+
+<!-- ===== REPRINT REASON ===== -->
+<div *ngIf="isReprint" class="reprint-box">
+  <label>Reason for reprint (mandatory)</label>
+  <textarea [(ngModel)]="reprintReason"></textarea>
+  <button class="primary" (click)="confirmReprint()">Confirm Reprint</button>
+</div>

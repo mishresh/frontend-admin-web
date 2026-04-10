@@ -1,0 +1,26 @@
+<div class="overlay">
+  <div class="modal">
+    <header>
+      <h3>Generate Payroll</h3>
+      <button class="close" (click)="close.emit()">✕</button>
+    </header>
+
+    <section class="body">
+      <label>Payroll Month</label>
+      <input type="month" [(ngModel)]="month" />
+
+      <label>Working Days</label>
+      <input type="number" [(ngModel)]="workingDays" min="20" max="31" />
+
+      <label class="checkbox">
+        <input type="checkbox" [(ngModel)]="previewOnly" />
+        Preview before saving
+      </label>
+    </section>
+
+    <footer>
+      <button class="btn ghost" (click)="close.emit()">Cancel</button>
+      <button class="btn primary" (click)="submit()">Generate</button>
+    </footer>
+  </div>
+</div>

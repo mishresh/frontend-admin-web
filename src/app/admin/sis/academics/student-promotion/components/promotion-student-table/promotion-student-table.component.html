@@ -1,0 +1,97 @@
+<!-- BULK ACTION TOOLBAR -->
+<div class="bulk-toolbar">
+  <div class="left">
+    <button class="btn danger" (click)="exclude.emit()">Exclude Selected</button>
+  </div>
+
+  <div class="right">
+    <div class="bulk-target">
+      <label>Target</label>
+
+      <select [(ngModel)]="bulkClass">
+        <option value="">Class</option>
+        <option *ngFor="let c of [7, 8, 9, 10, 11, 12]">{{ c }}</option>
+      </select>
+
+      <select [(ngModel)]="bulkSection">
+        <option value="">Section</option>
+        <option>A</option>
+        <option>B</option>
+      </select>
+
+      <button
+        class="btn primary"
+        [disabled]="!bulkClass"
+        (click)="bulkUpdate.emit({ class: bulkClass, section: bulkSection })"
+      >
+        Apply to Selected
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- STUDENT TABLE -->
+<div class="table-wrapper">
+  <table class="student-table">
+    <thead>
+      <tr>
+        <th class="check"></th>
+        <th>Student</th>
+        <th>Current</th>
+        <th>Target</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <tr *ngFor="let r of rows" [class.disabled]="!r.eligible" [class.selected]="r.selected">
+        <!-- SELECT -->
+        <td class="check">
+          <input
+            type="checkbox"
+            [disabled]="!r.eligible"
+            [(ngModel)]="r.selected"
+            (change)="toggle.emit({ id: r.id, selected: r.selected })"
+          />
+        </td>
+
+        <!-- STUDENT -->
+        <td>
+          <div class="student">
+            <div class="name">{{ r.name }}</div>
+            <div class="meta">{{ r.admissionNo }}</div>
+          </div>
+        </td>
+
+        <!-- CURRENT -->
+        <td class="current">{{ r.currentClass }}-{{ r.currentSection }}</td>
+
+        <!-- TARGET -->
+        <td>
+          <div class="target">
+            <select [(ngModel)]="r.targetClass">
+              <option *ngFor="let c of [7, 8, 9, 10, 11, 12]">{{ c }}</option>
+            </select>
+
+            <select [(ngModel)]="r.targetSection">
+              <option>A</option>
+              <option>B</option>
+            </select>
+          </div>
+        </td>
+
+        <!-- STATUS -->
+        <td>
+          <span
+            class="status"
+            [class.active]="r.status === 'ACTIVE'"
+            [class.warn]="r.status === 'REPEATER'"
+            [class.disabled]="!r.eligible"
+          >
+            {{ r.status }}
+          </span>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>

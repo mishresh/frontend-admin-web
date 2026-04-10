@@ -1,0 +1,46 @@
+<section class="documents" *ngIf="student">
+  <!-- EMPTY STATE -->
+  <div class="empty" *ngIf="!student.documents || student.documents.length === 0">
+    No documents uploaded yet.
+  </div>
+
+  <!-- DOCUMENT LIST -->
+  <div class="doc-list" *ngIf="student.documents?.length">
+    <div class="doc-card" *ngFor="let d of student.documents; trackBy: trackByKey">
+      <!-- LEFT -->
+      <div class="doc-info">
+        <div class="title">
+          {{ d.label }}
+          <span class="required" *ngIf="d.required">*</span>
+        </div>
+
+        <div class="meta">
+          <span class="chip">{{ d.category }}</span>
+          <span class="chip" *ngIf="d.owner">{{ d.owner }}</span>
+        </div>
+
+        <div class="details">
+          <span *ngIf="d.fileName">📄 {{ d.fileName }}</span>
+          <span *ngIf="!d.fileName" class="muted">No file uploaded</span>
+        </div>
+
+        <div class="audit" *ngIf="d.uploadedAt">
+          Uploaded on {{ d.uploadedAt | date: 'dd MMM yyyy' }}
+        </div>
+
+        <div class="verify" *ngIf="d.verified">✔ Verified by {{ d.verifiedBy || 'Admin' }}</div>
+      </div>
+
+      <!-- RIGHT -->
+      <div class="doc-actions">
+        <span class="status" [attr.data-status]="d.status">
+          {{ d.status }}
+        </span>
+
+        <button class="btn ghost" *ngIf="d.status === 'UPLOADED'">View</button>
+
+        <button class="btn ghost" *ngIf="d.status !== 'UPLOADED'">Upload</button>
+      </div>
+    </div>
+  </div>
+</section>

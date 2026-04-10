@@ -1,0 +1,77 @@
+<section class="detail-page">
+  <header class="profile-header">
+    <div>
+      <h2>{{ guardian.name }}</h2>
+      <p class="muted">{{ guardian.mobile }}</p>
+    </div>
+    <button class="btn primary" (click)="showLinkModal = true">+ Link Student</button>
+  </header>
+
+  <div class="info-banner">Roles are assigned <strong>per student</strong>.</div>
+
+  <div class="student-grid">
+    <div class="student-card" *ngFor="let s of guardian.students">
+      <div class="student-header">
+        <strong>{{ s.studentName }}</strong>
+        <span class="muted">{{ s.admissionNo }} · {{ s.classSection }}</span>
+      </div>
+
+      <div class="tags">
+        <span class="tag highlight">{{ s.relation }}</span>
+        <span class="tag success" *ngIf="s.isPrimary">Primary</span>
+        <span class="tag warn" *ngIf="s.emergencyContact">Emergency</span>
+        <span class="tag success" *ngIf="s.pickupAllowed">Pickup</span>
+        <span class="tag success" *ngIf="s.feeResponsible">Fee</span>
+      </div>
+
+      <div class="permissions">
+        <label
+          ><input
+            type="checkbox"
+            [checked]="s.isPrimary"
+            (change)="toggle(s.studentId, 'isPrimary')"
+          />
+          Primary</label
+        >
+        <label
+          ><input
+            type="checkbox"
+            [checked]="s.emergencyContact"
+            (change)="toggle(s.studentId, 'emergencyContact')"
+          />
+          Emergency</label
+        >
+        <label
+          ><input
+            type="checkbox"
+            [checked]="s.pickupAllowed"
+            (change)="toggle(s.studentId, 'pickupAllowed')"
+          />
+          Pickup</label
+        >
+        <label
+          ><input
+            type="checkbox"
+            [checked]="s.feeResponsible"
+            (change)="toggle(s.studentId, 'feeResponsible')"
+          />
+          Fee Responsible</label
+        >
+        <label
+          ><input
+            type="checkbox"
+            [checked]="s.academicResponsible"
+            (change)="toggle(s.studentId, 'academicResponsible')"
+          />
+          Academic Responsible</label
+        >
+      </div>
+    </div>
+  </div>
+
+  <link-student-modal
+    *ngIf="showLinkModal"
+    [guardianId]="guardian.id"
+    (close)="showLinkModal = false"
+  />
+</section>

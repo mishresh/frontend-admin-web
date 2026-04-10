@@ -1,0 +1,117 @@
+<section class="overview">
+  <!-- STUDENT DETAILS -->
+  <div class="card">
+    <h4>Student Details</h4>
+
+    <div class="info-grid">
+      <div class="field">
+        <label>Date of Birth</label>
+        <span>{{ student.dob | date: 'dd MMM yyyy' }}</span>
+      </div>
+
+      <div class="field">
+        <label>Gender</label>
+        <span>{{ student.gender }}</span>
+      </div>
+
+      <div class="field">
+        <label>Blood Group</label>
+        <span>{{ student.bloodGroup || '-' }}</span>
+      </div>
+
+      <div class="field">
+        <label>Category</label>
+        <span>{{ student.category || '-' }}</span>
+      </div>
+
+      <div class="field">
+        <label>Religion</label>
+        <span>{{ student.religion || '-' }}</span>
+      </div>
+
+      <div class="field">
+        <label>Mother Tongue</label>
+        <span>{{ student.motherTongue || '-' }}</span>
+      </div>
+
+      <div class="field full">
+        <label>Medical Notes / Allergies</label>
+        <span>{{ student.medicalNotes || '-' }}</span>
+      </div>
+
+      <div class="field">
+        <label>Disability</label>
+        <span>{{ student.hasDisability ? 'Yes' : 'No' }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ENROLLMENT DETAILS -->
+  <div class="card">
+    <h4>Enrollment Details</h4>
+
+    <div class="info-grid">
+      <div class="field">
+        <label>Academic Year</label>
+        <span>{{ student.academicYear }}</span>
+      </div>
+
+      <div class="field">
+        <label>Admission Date</label>
+        <span>{{ student.admissionDate | date: 'dd MMM yyyy' || '-' }}</span>
+      </div>
+
+      <div class="field">
+        <label>Class / Section</label>
+        <span>{{ student.classId }} - {{ student.sectionId }}</span>
+      </div>
+
+      <div class="field">
+        <label>Roll Number</label>
+        <span>{{ student.rollNo || '-' }}</span>
+      </div>
+
+      <div class="field">
+        <label>Medium</label>
+        <span>{{ student.medium || '-' }}</span>
+      </div>
+
+      <div class="field">
+        <label>House</label>
+        <span>{{ student.house || '-' }}</span>
+      </div>
+
+      <div class="field">
+        <label>Admission Type</label>
+        <span>{{ student.admissionType || '-' }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADDRESS -->
+  <div class="card">
+    <h4>Address</h4>
+
+    <div class="info-grid">
+      <div class="field full">
+        <label>Current Address</label>
+        <span>
+          {{ student.currentAddress?.addressLine || '-' }},
+          {{ student.currentAddress?.city || '' }}
+          {{ student.currentAddress?.state || '' }}
+          {{ student.currentAddress?.pincode || '' }}
+        </span>
+      </div>
+
+      <div class="field full">
+        <label>Permanent Address</label>
+        <span>
+          {{ student.permanentAddress?.addressLine || '-' }},
+          {{ student.permanentAddress?.city || '' }}
+          {{ student.permanentAddress?.state || '' }}
+          {{ student.permanentAddress?.pincode || '' }}
+        </span>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,81 @@
+<!-- ================= PAGE INTRO ================= -->
+<section class="sp-intro">
+  <div class="intro-left">
+    <h1>Student Promotion</h1>
+    <p>
+      Promote students to the next academic class for the upcoming academic year. Review carefully
+      before final confirmation.
+    </p>
+
+    <ul class="steps">
+      <li><span>1</span> Select promotion context</li>
+      <li><span>2</span> Review eligible students</li>
+      <li><span>3</span> Confirm & lock promotion</li>
+    </ul>
+  </div>
+
+  <div class="intro-right">
+    <div class="info-card">
+      <strong>Important</strong>
+      <p>
+        Promotion changes remain in preview until
+        <b>Academic Year Rollover</b> is finalized.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CONTEXT SELECTION ================= -->
+<promotion-context-panel (load)="load($event)"></promotion-context-panel>
+
+<!-- ================= EMPTY STATE ================= -->
+<div class="sp-empty" *ngIf="!context">
+  <p>Select a class and section to begin student promotion.</p>
+</div>
+
+<!-- ================= PROMOTION WORKSPACE ================= -->
+<section class="sp-shell" *ngIf="context">
+  <!-- FILTERS -->
+  <div class="sp-filters">
+    <promotion-filters></promotion-filters>
+  </div>
+
+  <!-- STUDENT TABLE -->
+  <div class="sp-content">
+    <ng-container *ngIf="rows$ | async as rows">
+      <promotion-student-table
+        [rows]="rows"
+        (toggle)="facade.toggle($event.id, $event.selected)"
+        (bulkUpdate)="facade.bulkTargetUpdate($event.class, $event.section)"
+        (exclude)="facade.excludeSelected()"
+      ></promotion-student-table>
+    </ng-container>
+  </div>
+
+  <!-- FOOTER ACTIONS -->
+  <div class="sp-footer">
+    <button class="btn-secondary" (click)="facade.excludeSelected()">Exclude Selected</button>
+
+    <button class="btn-primary" [disabled]="!(hasSelection$ | async)" (click)="openReview()">
+      Review & Confirm
+    </button>
+  </div>
+</section>
+
+<!-- ================= REVIEW MODAL ================= -->
+<promotion-review-modal
+  *ngIf="showReview && context"
+  [summary]="facade.review()"
+  [context]="context"
+  (cancel)="closeReview()"
+  (confirm)="confirm()"
+></promotion-review-modal>
+
+<!-- ================= RESULT MODAL ================= -->
+<promotion-result
+  *ngIf="resultSummary"
+  [summary]="resultSummary"
+  (close)="closeResult()"
+  (download)="downloadReport()"
+  (goToTarget)="goToTargetClass()"
+></promotion-result>

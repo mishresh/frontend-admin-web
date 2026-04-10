@@ -1,0 +1,58 @@
+<section class="profile-page" *ngIf="student">
+  <!-- HEADER -->
+  <header class="profile-header">
+    <div class="left">
+      <div class="avatar">
+        <img *ngIf="student.photoUrl; else initialsTpl" [src]="student.photoUrl" />
+        <ng-template #initialsTpl>
+          <span>{{ student.firstName[0] }}{{ student.lastName[0] }}</span>
+        </ng-template>
+      </div>
+
+      <div class="info">
+        <h2>{{ student.firstName }} {{ student.lastName }}</h2>
+
+        <div class="meta">
+          <span>ADM# {{ student.admissionNo }}</span>
+          <span class="dot">•</span>
+          <span>{{ student.classId }} - {{ student.sectionId }}</span>
+          <span class="dot">•</span>
+          <span>{{ student.academicYear }}</span>
+        </div>
+
+        <!-- ✅ STATUS (FIXED) -->
+        <span class="status" [attr.data-status]="student.status">
+          <span class="dot-indicator"></span>
+          {{ student.status }}
+        </span>
+      </div>
+    </div>
+
+    <!-- ✅ ACTIONS (FIXED) -->
+    <div class="actions">
+      <button class="btn btn-edit" (click)="onEdit()">✏️ Edit</button>
+
+      <button class="btn btn-status" (click)="onChangeStatus()">🔁 Change Status</button>
+    </div>
+  </header>
+
+  <!-- TABS -->
+  <nav class="tabs">
+    <button [class.active]="tab === 'overview'" (click)="setTab('overview')">Overview</button>
+    <button [class.active]="tab === 'guardians'" (click)="setTab('guardians')">Guardians</button>
+    <button [class.active]="tab === 'documents'" (click)="setTab('documents')">Documents</button>
+    <button [class.active]="tab === 'fees'" (click)="setTab('fees')">Fees</button>
+    <button [class.active]="tab === 'attendance'" (click)="setTab('attendance')">Attendance</button>
+    <button [class.active]="tab === 'history'" (click)="setTab('history')">History</button>
+  </nav>
+
+  <!-- CONTENT -->
+  <section class="tab-body">
+    <overview-tab *ngIf="tab === 'overview'" [student]="student"></overview-tab>
+    <guardians-tab *ngIf="tab === 'guardians'" [student]="student"></guardians-tab>
+    <documents-tab *ngIf="tab === 'documents'" [student]="student"></documents-tab>
+    <fees-tab *ngIf="tab === 'fees'" [student]="student"></fees-tab>
+    <attendance-tab *ngIf="tab === 'attendance'" [student]="student"></attendance-tab>
+    <history-tab *ngIf="tab === 'history'" [student]="student"></history-tab>
+  </section>
+</section>

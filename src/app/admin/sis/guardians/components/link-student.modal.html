@@ -1,0 +1,27 @@
+<div class="overlay">
+  <div class="modal">
+    <h3>Link Student</h3>
+
+    <div class="form">
+      <input placeholder="Student Name" [(ngModel)]="model.studentName" />
+      <input placeholder="Admission No" [(ngModel)]="model.admissionNo" />
+      <input placeholder="Student ID" [(ngModel)]="model.studentId" />
+
+      <select [(ngModel)]="model.relation">
+        <option value="FATHER">Father</option>
+        <option value="MOTHER">Mother</option>
+        <option value="GUARDIAN">Guardian</option>
+        <option value="OTHER">Other</option>
+      </select>
+
+      <label><input type="checkbox" [(ngModel)]="model.isPrimary" /> Primary</label>
+      <label><input type="checkbox" [(ngModel)]="model.emergencyContact" /> Emergency</label>
+      <label><input type="checkbox" [(ngModel)]="model.pickupAllowed" /> Pickup Allowed</label>
+    </div>
+
+    <div class="actions">
+      <button class="btn" (click)="close.emit()">Cancel</button>
+      <button class="btn primary" (click)="submit()">Link</button>
+    </div>
+  </div>
+</div>

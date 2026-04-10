@@ -1,0 +1,15 @@
+<div class="kpi-card" [ngClass]="kpi.variant">
+  <div class="header">
+    <span class="title">{{ kpi.title }}</span>
+    <span class="icon">{{ kpi.icon }}</span>
+  </div>
+
+  <div class="value">{{ kpi.value }}</div>
+
+  <div class="footer" *ngIf="kpi.delta">
+    <span class="delta" [class.positive]="kpi.delta > 0">
+      {{ kpi.delta > 0 ? '+' : '' }}{{ kpi.delta }}%
+    </span>
+    <span class="label">{{ kpi.deltaLabel }}</span>
+  </div>
+</div>

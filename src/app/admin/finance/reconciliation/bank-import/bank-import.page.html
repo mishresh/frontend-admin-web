@@ -1,0 +1,67 @@
+<section class="finance-page">
+  <!-- HEADER -->
+  <header class="page-header">
+    <div>
+      <h1>Bank Statement Import</h1>
+      <p class="muted">Upload bank CSV to preview transactions before reconciliation.</p>
+    </div>
+  </header>
+
+  <!-- UPLOAD CARD -->
+  <section class="card upload-card">
+    <label class="upload-box">
+      <input type="file" accept=".csv" (change)="onFileSelected($event)" hidden />
+
+      <div class="upload-icon">⬆</div>
+
+      <div class="upload-text">
+        <strong>Select CSV File</strong>
+        <div class="muted" *ngIf="!fileName">
+          Supported format: Date, Narration, Amount, Reference, Bank
+        </div>
+        <div class="muted" *ngIf="fileName">{{ fileName }} • {{ bankName }}</div>
+      </div>
+    </label>
+
+    <button class="btn ghost" *ngIf="fileName" (click)="clear()">Clear</button>
+  </section>
+
+  <!-- LOADING -->
+  <div class="loading" *ngIf="isParsing">Parsing CSV file…</div>
+
+  <!-- PREVIEW -->
+  <section class="card" *ngIf="transactions.length > 0">
+    <header class="card-header">
+      <h3>Preview Transactions</h3>
+      <span class="count"> {{ transactions.length }} transactions detected </span>
+    </header>
+
+    <table class="finance-table">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Narration</th>
+          <th class="right">Amount (₹)</th>
+          <th>Reference</th>
+          <th>Bank</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let t of transactions">
+          <td>{{ t.transactionDate }}</td>
+          <td class="narration">{{ t.narration }}</td>
+          <td class="amount">{{ t.amount | number }}</td>
+          <td>{{ t.referenceNo || '-' }}</td>
+          <td>{{ t.bankName }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- EMPTY STATE -->
+  <div class="empty-state" *ngIf="!fileName && transactions.length === 0">
+    <div class="icon">📄</div>
+    <p>No bank statement uploaded yet</p>
+  </div>
+</section>

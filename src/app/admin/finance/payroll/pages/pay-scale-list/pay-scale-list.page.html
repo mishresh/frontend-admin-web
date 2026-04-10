@@ -1,0 +1,61 @@
+<section class="finance-page">
+  <!-- HEADER -->
+  <header class="page-header">
+    <div>
+      <h1>Pay Scales</h1>
+      <p class="muted">Manage salary structures and component splits</p>
+    </div>
+
+    <button class="btn primary" (click)="create()">+ Create Pay Scale</button>
+  </header>
+
+  <!-- LOADING -->
+  <section *ngIf="loading" class="card">
+    <p class="muted">Loading pay scales...</p>
+  </section>
+
+  <!-- EMPTY STATE -->
+  <section *ngIf="!loading && scales.length === 0" class="card empty">
+    <h3>No Pay Scales Found</h3>
+    <p class="muted">Create a pay scale to define salary splits (Basic / HRA / Allowances).</p>
+    <button class="btn primary" (click)="create()">Create First Pay Scale</button>
+  </section>
+
+  <!-- TABLE -->
+  <section *ngIf="!loading && scales.length > 0" class="card">
+    <table class="pay-scale-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Effective From</th>
+          <th>Default Gross</th>
+          <th>Basic %</th>
+          <th>HRA %</th>
+          <th>Allowances %</th>
+          <th class="action"></th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let s of scales">
+          <td>
+            <div class="name">{{ s.name }}</div>
+            <div class="muted small">{{ s.id }}</div>
+          </td>
+
+          <td>{{ s.effectiveFrom || '-' }}</td>
+
+          <td>₹ {{ format(s.defaultGross) }}</td>
+
+          <td>{{ s.components.basicPct }}%</td>
+          <td>{{ s.components.hraPct || 0 }}%</td>
+          <td>{{ s.components.allowancesPct || 0 }}%</td>
+
+          <td class="action">
+            <button class="link" (click)="edit(s)">Edit</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+</section>

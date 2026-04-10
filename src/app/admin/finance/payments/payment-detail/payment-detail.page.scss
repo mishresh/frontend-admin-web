@@ -1,0 +1,176 @@
+.finance-page {
+  padding: 26px;
+  background: #f8fafc;
+}
+
+/* ================= HEADER ================= */
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+
+  h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  .subtitle {
+    font-size: 13px;
+    color: #64748b;
+
+    .receipt {
+      font-family: ui-monospace;
+      font-weight: 600;
+      color: #111827;
+    }
+  }
+
+  .header-actions {
+    display: flex;
+    gap: 10px;
+  }
+}
+
+/* ================= STATUS STRIP ================= */
+.status-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 16px 20px;
+  margin-bottom: 18px;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+
+  .amount-highlight {
+    font-size: 22px;
+    font-weight: 800;
+    color: #0f172a;
+  }
+}
+
+/* ================= CARDS ================= */
+.card {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 20px 22px;
+  margin-bottom: 16px;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+
+  h3 {
+    margin: 0 0 14px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #0f172a;
+  }
+}
+
+/* ================= INFO GRID ================= */
+.info-grid,
+.impact-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+
+  label {
+    display: block;
+    font-size: 12px;
+    color: #64748b;
+    margin-bottom: 4px;
+  }
+
+  span {
+    font-size: 14px;
+    font-weight: 600;
+    color: #0f172a;
+  }
+}
+
+/* ================= FEE IMPACT ================= */
+.fee-impact {
+  border-left: 5px solid #2563eb;
+}
+
+.mono {
+  font-family: ui-monospace;
+}
+
+.positive {
+  color: #166534;
+}
+
+.negative {
+  color: #991b1b;
+}
+
+/* ================= STATUS ================= */
+.status-pill {
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+
+  &.success {
+    background: #dcfce7;
+    color: #166534;
+  }
+
+  &.failed {
+    background: #fee2e2;
+    color: #991b1b;
+  }
+
+  &.pending {
+    background: #fef3c7;
+    color: #92400e;
+  }
+}
+
+.status-text {
+  font-weight: 700;
+
+  &.paid {
+    color: #166534;
+  }
+
+  &.partially_paid {
+    color: #92400e;
+  }
+
+  &.overdue {
+    color: #991b1b;
+  }
+}
+
+/* ================= BUTTONS ================= */
+.btn {
+  padding: 8px 16px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+
+  &.secondary {
+    background: #f1f5f9;
+    color: #334155;
+  }
+
+  &.danger {
+    background: #fee2e2;
+    color: #991b1b;
+  }
+}
+
+.link {
+  margin-top: 12px;
+  background: none;
+  border: none;
+  color: #2563eb;
+  font-weight: 600;
+  cursor: pointer;
+}

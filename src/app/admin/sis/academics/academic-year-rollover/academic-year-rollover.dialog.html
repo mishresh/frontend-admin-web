@@ -1,0 +1,58 @@
+<div class="overlay">
+  <div class="dialog" role="dialog" aria-modal="true">
+    <!-- HEADER -->
+    <div class="dialog-header">
+      <h2>Academic Year Rollover</h2>
+      <p class="subtitle">Close the current academic year and activate the next one</p>
+    </div>
+
+    <!-- WARNING -->
+    <div class="alert alert-warning">
+      <strong>Warning:</strong>
+      This action is irreversible. All data for the current academic year will become read-only.
+    </div>
+
+    <!-- SUMMARY -->
+    <div class="summary">
+      <h4>What will happen</h4>
+      <ul>
+        <li>
+          <span>Students</span>
+          <strong>Promotions finalized</strong>
+        </li>
+        <li>
+          <span>Staff assignments</span>
+          <strong>{{ staffCount }} teachers applied</strong>
+        </li>
+        <li>
+          <span>Attendance / Exams / Fees</span>
+          <strong>Locked</strong>
+        </li>
+      </ul>
+    </div>
+
+    <!-- REASON -->
+    <div class="reason-box">
+      <label> Reason for rollover <span class="required">*</span> </label>
+      <textarea
+        rows="3"
+        placeholder="E.g. Academic year 2024–25 completed"
+        [(ngModel)]="reason"
+      ></textarea>
+    </div>
+
+    <!-- CONFIRM -->
+    <div class="confirm-box">
+      <label>Type <b>CONFIRM</b> to proceed</label>
+      <input type="text" placeholder="CONFIRM" [(ngModel)]="confirmText" />
+    </div>
+
+    <!-- ACTIONS -->
+    <div class="actions">
+      <button class="btn secondary" (click)="cancel.emit()">Cancel</button>
+      <button class="btn danger" [disabled]="!canFinalize" (click)="finalize()">
+        Finalize Rollover
+      </button>
+    </div>
+  </div>
+</div>

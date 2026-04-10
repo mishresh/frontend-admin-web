@@ -1,0 +1,140 @@
+<section class="refund-page" *ngIf="refund">
+  <!-- ================= HEADER ================= -->
+  <header class="refund-header">
+    <div class="title">
+      <h1>Refund Case Review</h1>
+      <p class="sub">
+        Refund ID <strong>{{ refund.id }}</strong> · Requested on
+        {{ refund.requestedAt | date: 'medium' }}
+      </p>
+    </div>
+
+    <span
+      class="status-pill"
+      [class.requested]="refund.status === 'REQUESTED'"
+      [class.approved]="refund.status === 'APPROVED'"
+      [class.processed]="refund.status === 'PROCESSED'"
+      [class.rejected]="refund.status === 'REJECTED'"
+    >
+      {{ refund.status }}
+    </span>
+  </header>
+
+  <!-- ================= PRIMARY SUMMARY ================= -->
+  <section class="summary-cards">
+    <div class="summary-card">
+      <label>Student</label>
+      <strong>{{ refund.studentName }}</strong>
+      <span>{{ refund.className }}-{{ refund.sectionName }}</span>
+    </div>
+
+    <div class="summary-card">
+      <label>Guardian</label>
+      <strong>{{ refund.guardianName }}</strong>
+      <span>Primary Contact</span>
+    </div>
+
+    <div class="summary-card highlight">
+      <label>Refund Amount</label>
+      <strong class="amount">₹ {{ refund.amount | number }}</strong>
+      <span>Requested Amount</span>
+    </div>
+  </section>
+
+  <!-- ================= REFUND REASON ================= -->
+  <section class="card">
+    <h3>Refund Justification</h3>
+    <p class="reason-text">{{ refund.reason }}</p>
+  </section>
+
+  <!-- ================= FINANCIAL IMPACT ================= -->
+  <section class="card impact" *ngIf="feeDemand">
+    <h3>Financial Impact Analysis</h3>
+
+    <div class="impact-grid">
+      <div>
+        <label>Fee Demand No</label>
+        <span class="mono">{{ feeDemand.demandNo }}</span>
+      </div>
+
+      <div>
+        <label>Total Fee Demand</label>
+        <span>₹ {{ feeDemand.totalAmount | number }}</span>
+      </div>
+
+      <div>
+        <label>Refund Amount</label>
+        <span class="negative">− ₹ {{ refund.amount | number }}</span>
+      </div>
+
+      <div class="final">
+        <label>Revised Balance</label>
+        <strong> ₹ {{ feeDemand.balanceAmount - refund.amount | number }} </strong>
+      </div>
+    </div>
+
+    <div class="link-actions">
+      <button class="link" (click)="goToFeeDemand()">View Fee Demand Ledger →</button>
+    </div>
+  </section>
+
+  <!-- ================= PAYMENT CONTEXT ================= -->
+  <section class="card" *ngIf="payment">
+    <h3>Original Payment Reference</h3>
+
+    <div class="impact-grid">
+      <div>
+        <label>Receipt No</label>
+        <span class="mono">{{ payment.receiptNo }}</span>
+      </div>
+
+      <div>
+        <label>Payment Mode</label>
+        <span>{{ payment.mode }}</span>
+      </div>
+
+      <div>
+        <label>Paid Amount</label>
+        <span>₹ {{ payment.amount | number }}</span>
+      </div>
+
+      <div>
+        <label>Payment Status</label>
+        <span>{{ payment.status }}</span>
+      </div>
+    </div>
+
+    <div class="link-actions">
+      <button class="link" (click)="goToPayment()">View Payment Details →</button>
+    </div>
+  </section>
+
+  <!-- ================= APPROVAL ACTION ================= -->
+  <section class="card approval" *ngIf="refund.status === 'REQUESTED'">
+    <h3>Approval & Audit Decision</h3>
+
+    <p class="hint">This decision will be recorded permanently for audit and compliance.</p>
+
+    <textarea
+      placeholder="Mandatory approval / rejection note (visible in audit logs)"
+      [(ngModel)]="approvalNote"
+    ></textarea>
+
+    <div class="decision-actions">
+      <button class="btn danger" (click)="reject()">Reject Refund</button>
+      <button class="btn primary" (click)="approve()">Approve Refund</button>
+    </div>
+  </section>
+
+  <!-- ================= PROCESSING ================= -->
+  <section class="card process" *ngIf="refund.status === 'APPROVED'">
+    <h3>Finalize Refund</h3>
+
+    <p class="muted">
+      Marking this refund as processed confirms the money has been returned through the original
+      payment channel.
+    </p>
+
+    <button class="btn primary" (click)="process()">Mark as Refunded</button>
+  </section>
+</section>

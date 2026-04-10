@@ -1,0 +1,69 @@
+<div class="promotion-context-card">
+  <!-- HEADER -->
+  <div class="context-header">
+    <h3>Step 1 · Promotion Context</h3>
+    <p>Select the source and target class for student promotion.</p>
+  </div>
+
+  <!-- MAIN -->
+  <div class="context-main">
+    <div class="context-block">
+      <!-- YEAR -->
+      <div class="year-chip">
+        Academic Year
+        <strong>{{ ctx.academicYear }}</strong>
+      </div>
+
+      <!-- FROM -->
+      <div class="group from">
+        <div class="group-title">From</div>
+
+        <select [(ngModel)]="ctx.fromClass">
+          <option value="" disabled>Class</option>
+          <option *ngFor="let c of [6, 7, 8, 9, 10, 11]">{{ c }}</option>
+        </select>
+
+        <select [(ngModel)]="ctx.fromSection">
+          <option value="" disabled>Section</option>
+          <option>A</option>
+          <option>B</option>
+          <option>C</option>
+        </select>
+      </div>
+
+      <div class="arrow-wrap">→</div>
+
+      <!-- TO -->
+      <div class="group to">
+        <div class="group-title">To</div>
+
+        <select [(ngModel)]="ctx.toClass">
+          <option value="" disabled>Class</option>
+          <option *ngFor="let c of [7, 8, 9, 10, 11, 12]">{{ c }}</option>
+        </select>
+
+        <select [(ngModel)]="ctx.toSection">
+          <option value="" disabled>Section</option>
+          <option>A</option>
+          <option>B</option>
+          <option>C</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- ACTION -->
+    <div class="action-block">
+      <button
+        class="btn-primary"
+        [disabled]="!ctx.fromClass || !ctx.fromSection"
+        (click)="submit()"
+      >
+        Load Students
+      </button>
+
+      <span class="hint" *ngIf="!ctx.fromClass || !ctx.fromSection">
+        Select source class & section to continue
+      </span>
+    </div>
+  </div>
+</div>

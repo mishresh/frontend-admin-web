@@ -1,0 +1,96 @@
+<section class="academics-page">
+  <!-- ================= HEADER ================= -->
+  <header class="page-header">
+    <h1>Academic Operations</h1>
+    <p class="muted">Manage promotions, staff mapping, and academic year transitions</p>
+  </header>
+
+  <!-- ================= STATUS OVERVIEW ================= -->
+  <section class="status-bar">
+    <div class="status-item">
+      <span class="label">Current Academic Year</span>
+      <strong>2024–25</strong>
+    </div>
+
+    <div class="status-item">
+      <span class="label">Student Promotion</span>
+      <strong class="info">Not Started</strong>
+    </div>
+
+    <div class="status-item">
+      <span class="label">Academic Year Rollover</span>
+      <strong class="warning">Pending</strong>
+    </div>
+  </section>
+
+  <!-- ================= ACADEMIC FLOW ================= -->
+  <section class="flow-guide">
+    <h3>Recommended Academic Flow</h3>
+
+    <div class="flow-steps">
+      <div class="step active">
+        <span>1</span>
+        <p>Student Promotion</p>
+      </div>
+
+      <div class="arrow">→</div>
+
+      <div class="step">
+        <span>2</span>
+        <p>Staff Reassignment</p>
+      </div>
+
+      <div class="arrow">→</div>
+
+      <div class="step danger">
+        <span>3</span>
+        <p>Academic Year Rollover</p>
+      </div>
+    </div>
+
+    <p class="flow-hint">Complete steps in sequence to avoid data inconsistencies.</p>
+  </section>
+
+  <!-- ================= ACTION CARDS ================= -->
+  <div class="ops-grid">
+    <!-- STUDENT PROMOTION -->
+    <div class="card">
+      <h3>Student Promotion</h3>
+      <p>Review and promote students to the next class and section for the new academic year.</p>
+      <button class="btn primary" (click)="goToStudentPromotion()">Promote Students</button>
+    </div>
+
+    <!-- STAFF REASSIGNMENT -->
+    <div class="card">
+      <h3>Staff Reassignment</h3>
+      <p>Update class–teacher mappings for the upcoming academic year.</p>
+      <button class="btn primary" (click)="goToStaffReassignment()">Reassign Staff</button>
+    </div>
+
+    <!-- ACADEMIC YEAR ROLLOVER -->
+    <div class="card danger">
+      <h3>Academic Year Rollover</h3>
+      <p>Finalize promotions, lock academic records, and activate the new year.</p>
+      <button class="btn danger" (click)="showRollover = true">Roll Over Academic Year</button>
+    </div>
+  </div>
+
+  <!-- ================= SAFETY NOTE ================= -->
+  <section class="safety-note">
+    <strong>⚠ Important</strong>
+    <p>
+      Academic Year Rollover is <b>irreversible</b>. Ensure student promotions and staff assignments
+      are reviewed before proceeding.
+    </p>
+  </section>
+
+  <!-- ================= ROLLOVER DIALOG ================= -->
+  <ng-container *ngIf="staff$ | async as staff">
+    <app-academic-year-rollover
+      *ngIf="showRollover"
+      [staffCount]="staff.length"
+      (cancel)="showRollover = false"
+      (completed)="onRolloverCompleted()"
+    ></app-academic-year-rollover>
+  </ng-container>
+</section>

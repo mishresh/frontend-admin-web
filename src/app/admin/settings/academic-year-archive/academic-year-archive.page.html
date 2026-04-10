@@ -1,0 +1,15 @@
+<h2>Academic Year Archive</h2>
+
+<div class="row" *ngFor="let y of years">
+  <span>{{ y }}</span>
+
+  <ng-container *ngIf="archived.includes(y); else actions">
+    <span class="archived">Archived</span>
+  </ng-container>
+
+  <ng-template #actions>
+    <button class="btn" [disabled]="!canArchive(y)" (click)="archive(y)">
+      Archive
+    </button>
+  </ng-template>
+</div>

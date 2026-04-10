@@ -1,0 +1,94 @@
+<section class="attendance">
+
+  <!-- EMPTY STATE -->
+  <div class="empty" *ngIf="!attendance">
+    Attendance data is not available yet.
+  </div>
+
+  <!-- ATTENDANCE CONTENT -->
+  <div *ngIf="attendance">
+
+    <!-- SUMMARY -->
+    <div class="card highlight">
+      <h4>Attendance Summary ({{ attendance.academicYear }})</h4>
+
+      <div class="summary">
+        <div class="stat">
+          <label>Attendance %</label>
+          <strong>{{ percent(attendance.attendancePercent) }}</strong>
+        </div>
+
+        <div class="stat">
+          <label>Present</label>
+          <strong>{{ attendance.presentDays || 0 }}</strong>
+        </div>
+
+        <div class="stat">
+          <label>Absent</label>
+          <strong>{{ attendance.absentDays || 0 }}</strong>
+        </div>
+
+        <div class="stat">
+          <label>Leave</label>
+          <strong>{{ attendance.leaveDays || 0 }}</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- RECENT -->
+    <div class="card">
+      <h4>Recent Attendance</h4>
+
+      <div class="grid">
+        <div class="block">
+          <label>Last 7 Days</label>
+          <span>
+            P: {{ attendance.last7Days?.present || 0 }},
+            A: {{ attendance.last7Days?.absent || 0 }},
+            L: {{ attendance.last7Days?.leave || 0 }}
+          </span>
+        </div>
+
+        <div class="block">
+          <label>Last 30 Days</label>
+          <span>
+            P: {{ attendance.last30Days?.present || 0 }},
+            A: {{ attendance.last30Days?.absent || 0 }},
+            L: {{ attendance.last30Days?.leave || 0 }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- MONTHLY SNAPSHOT -->
+    <div class="card">
+      <h4>Working Days</h4>
+
+      <div class="grid">
+        <div class="block">
+          <label>Total Working Days</label>
+          <span>{{ attendance.totalWorkingDays || '-' }}</span>
+        </div>
+
+        <div class="block">
+          <label>Days Present</label>
+          <span>{{ attendance.presentDays || '-' }}</span>
+        </div>
+
+        <div class="block">
+          <label>Days Absent</label>
+          <span>{{ attendance.absentDays || '-' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <div class="actions">
+      <a class="btn primary" routerLink="/attendance">
+        View Detailed Attendance →
+      </a>
+    </div>
+
+  </div>
+
+</section>

@@ -1,0 +1,145 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <h1>Students</h1>
+      <p class="muted">Master directory of enrolled students</p>
+    </div>
+
+    <div class="actions">
+      <!-- CLEAR SELECTION -->
+      <button class="btn ghost" *ngIf="selected.size" (click)="clearSelection()">
+        Clear ({{ selected.size }})
+      </button>
+
+      <!-- COLUMN DROPDOWN -->
+      <div class="column-dropdown">
+        <button class="btn ghost icon-btn">☰ Columns</button>
+
+        <div class="dropdown">
+          <div class="dropdown-header">Visible Columns</div>
+
+          <button class="reset-columns" (click)="resetColumns()">Reset Columns</button>
+
+          <div class="column-list">
+            <label class="column-item" *ngFor="let c of columns" [class.locked]="c.locked">
+              <input
+                type="checkbox"
+                [checked]="c.visible !== false"
+                [disabled]="c.locked"
+                (change)="toggleColumn(c)"
+              />
+              <span>{{ c.label || c.key }}</span>
+              <span class="lock" *ngIf="c.locked">🔒</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- FILTER BAR -->
+  <div class="filter-bar">
+    <input
+      class="search"
+      placeholder="Search name / admission / guardian"
+      (input)="onSearch($any($event.target).value)"
+    />
+
+    <div class="filters">
+      <select (change)="setClass($any($event.target).value)">
+        <option value="">All Classes</option>
+        <option *ngFor="let c of classes">{{ c }}</option>
+      </select>
+
+      <select (change)="setSection($any($event.target).value)">
+        <option value="">All Sections</option>
+        <option *ngFor="let s of sections">{{ s }}</option>
+      </select>
+
+      <select (change)="setStatus($any($event.target).value)">
+        <option value="">All Status</option>
+        <option value="ACTIVE">Active</option>
+        <option value="INACTIVE">Inactive</option>
+        <option value="ALUMNI">Alumni</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="table-wrapper" *ngIf="students$ | async as list">
+    <table *ngIf="list.length; else empty">
+      <thead>
+        <tr>
+          <th
+            *ngFor="let c of columns"
+            [hidden]="c.visible === false"
+            [class.sortable]="c.sortable"
+            [class.sorted]="sortKey === c.key"
+            (click)="toggleSort(c)"
+          >
+            <ng-container *ngIf="c.key === 'select'">
+              <input type="checkbox" (change)="toggleAll(list, $any($event.target).checked)" />
+            </ng-container>
+
+            <ng-container *ngIf="c.key !== 'select'">
+              {{ c.label }}
+              <span class="sort-icon" *ngIf="c.sortable">
+                {{ sortKey === c.key ? (sortDir === 'asc' ? '↑' : '↓') : '↑↓' }}
+              </span>
+            </ng-container>
+          </th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let s of list">
+          <td *ngFor="let c of columns" [hidden]="c.visible === false">
+            <ng-container [ngSwitch]="c.key">
+              <input
+                *ngSwitchCase="'select'"
+                type="checkbox"
+                [checked]="selected.has(s.id)"
+                (change)="toggleOne(s.id, $any($event.target).checked)"
+              />
+
+              <span *ngSwitchCase="'name'"> {{ s.firstName }} {{ s.lastName }} </span>
+
+              <span *ngSwitchCase="'class'"> {{ s.classId }}-{{ s.sectionId }} </span>
+
+              <span *ngSwitchCase="'guardian'">
+                {{ s.primaryGuardian?.name || '-' }}
+              </span>
+
+              <span *ngSwitchCase="'status'" class="status" [attr.data-status]="s.status">
+                {{ s.status }}
+              </span>
+
+              <a *ngSwitchCase="'actions'" [routerLink]="['/sis/students', s.id]"> View → </a>
+
+              <span *ngSwitchDefault>
+                {{ resolve(s, c.key) }}
+              </span>
+            </ng-container>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- PAGINATION -->
+    <div class="pagination" *ngIf="totalPages$ | async as pages">
+      <span class="muted">Page {{ page }} of {{ pages }}</span>
+
+      <div class="pager">
+        <button class="btn ghost" (click)="prevPage()" [disabled]="page === 1">← Prev</button>
+
+        <button class="btn ghost" (click)="nextPage(pages)" [disabled]="page === pages">
+          Next →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <ng-template #empty>
+    <div class="empty">No students found</div>
+  </ng-template>
+</section>

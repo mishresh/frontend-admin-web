@@ -1,0 +1,132 @@
+<section class="payslip">
+  <!-- HEADER -->
+  <header class="header">
+    <div class="school">
+      <h1>{{ schoolName }}</h1>
+      <p>{{ schoolAddress }}</p>
+    </div>
+
+    <div class="meta">
+      <div>
+        <label>Payslip No</label><strong>{{ payslipNo }}</strong>
+      </div>
+      <div>
+        <label>Pay Month</label><strong>{{ payrollMonth }}</strong>
+      </div>
+    </div>
+  </header>
+
+  <!-- STAFF + ATTENDANCE -->
+  <section class="info-grid">
+    <div>
+      <label>Employee Name</label>
+      <strong>{{ staff.name }}</strong>
+    </div>
+    <div>
+      <label>Employee ID</label>
+      <strong>{{ staff.id }}</strong>
+    </div>
+    <div>
+      <label>Designation</label>
+      <strong>{{ staff.designation }}</strong>
+    </div>
+    <div>
+      <label>Department</label>
+      <strong>{{ staff.department }}</strong>
+    </div>
+
+    <div>
+      <label>Working Days</label>
+      <strong>{{ attendance.workingDays }}</strong>
+    </div>
+    <div>
+      <label>Payable Days</label>
+      <strong>{{ attendance.payableDays }}</strong>
+    </div>
+    <div class="lop">
+      <label>LOP Days</label>
+      <strong>{{ attendance.lopDays }}</strong>
+    </div>
+  </section>
+
+  <!-- SALARY BREAKUP -->
+  <section class="salary">
+    <div class="column">
+      <h3>Earnings</h3>
+
+      <div class="row">
+        <span>Basic Salary</span>
+        <span>₹ {{ format(earnings.basic) }}</span>
+      </div>
+      <div class="row">
+        <span>HRA</span>
+        <span>₹ {{ format(earnings.hra) }}</span>
+      </div>
+      <div class="row">
+        <span>Allowances</span>
+        <span>₹ {{ format(earnings.allowances) }}</span>
+      </div>
+
+      <div class="row total">
+        <strong>Gross Earnings</strong>
+        <strong>₹ {{ format(gross) }}</strong>
+      </div>
+    </div>
+
+    <div class="column">
+      <h3>Deductions</h3>
+
+      <div class="row" *ngIf="deductions.pf">
+        <span>Provident Fund</span>
+        <span>₹ {{ format(deductions.pf!) }}</span>
+      </div>
+      <div class="row" *ngIf="deductions.esi">
+        <span>ESI</span>
+        <span>₹ {{ format(deductions.esi!) }}</span>
+      </div>
+      <div class="row" *ngIf="deductions.tds">
+        <span>TDS</span>
+        <span>₹ {{ format(deductions.tds!) }}</span>
+      </div>
+      <div class="row" *ngIf="deductions.other">
+        <span>Other</span>
+        <span>₹ {{ format(deductions.other!) }}</span>
+      </div>
+
+      <div class="row total negative">
+        <strong>Total Deductions</strong>
+        <strong>₹ {{ format(totalDeductions) }}</strong>
+      </div>
+    </div>
+  </section>
+
+  <!-- NET PAY -->
+  <section class="net-pay">
+    <span>Net Pay</span>
+    <strong>₹ {{ format(netPay) }}</strong>
+  </section>
+
+  <!-- PAYMENT INFO -->
+  <section class="payment">
+    <div>
+      <label>Payment Mode</label>
+      <strong>{{ paymentMode }}</strong>
+    </div>
+    <div>
+      <label>Payment Reference</label>
+      <strong>{{ paymentRef || '-' }}</strong>
+    </div>
+    <div>
+      <label>Payment Date</label>
+      <strong>{{ paymentDate | date: 'mediumDate' }}</strong>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <p>
+      This is a system-generated payslip and does not require a signature. Salary details are
+      confidential.
+    </p>
+  </footer>
+</section>

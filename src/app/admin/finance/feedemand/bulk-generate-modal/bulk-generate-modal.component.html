@@ -1,0 +1,82 @@
+<div class="overlay">
+  <div class="modal">
+    <!-- HEADER -->
+    <header class="modal-header">
+      <h2>Generate Fee Demand</h2>
+      <p class="muted">
+        This will generate <strong>official fee invoices</strong> for selected students.
+      </p>
+    </header>
+
+    <!-- CONTEXT SUMMARY -->
+    <section class="context">
+      <div class="context-item">
+        <label>Academic Year</label>
+        <span>{{ academicYear }}</span>
+      </div>
+
+      <div class="context-item">
+        <label>Class</label>
+        <span>Class {{ className }}</span>
+      </div>
+
+      <div class="context-item">
+        <label>Fee Structure</label>
+        <span>{{ feeStructureName }}</span>
+      </div>
+    </section>
+
+    <!-- PREVIEW TABLE -->
+    <section class="preview-section">
+      <h3>Student-wise Fee Preview</h3>
+
+      <table class="preview-table">
+        <thead>
+          <tr>
+            <th>Student</th>
+            <th>Admission No</th>
+            <th>Guardian</th>
+            <th class="amount">Amount (₹)</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let s of students">
+            <td>
+              <strong>{{ s.studentName }}</strong>
+            </td>
+            <td class="mono">{{ s.admissionNo }}</td>
+            <td>{{ s.guardianName }}</td>
+            <td class="amount">₹ {{ s.amount | number }}</td>
+          </tr>
+        </tbody>
+
+        <tfoot>
+          <tr>
+            <td colspan="3">Total Demand</td>
+            <td class="amount total">₹ {{ totalAmount | number }}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </section>
+
+    <!-- WARNING -->
+    <section class="warning">
+      <strong>⚠ Important</strong>
+      <ul>
+        <li>Generated invoices become <b>financial records</b></li>
+        <li>They <b>cannot be edited</b> once issued</li>
+        <li>Any correction requires <b>refund or credit note</b></li>
+      </ul>
+    </section>
+
+    <!-- FOOTER ACTIONS -->
+    <footer class="modal-actions">
+      <button class="btn ghost" (click)="close.emit()" [disabled]="confirming">Cancel</button>
+
+      <button class="btn primary" (click)="generate()" [disabled]="confirming">
+        {{ confirming ? 'Generating...' : 'Confirm & Generate Invoices' }}
+      </button>
+    </footer>
+  </div>
+</div>

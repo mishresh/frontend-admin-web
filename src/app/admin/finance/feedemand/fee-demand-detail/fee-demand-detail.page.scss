@@ -1,0 +1,234 @@
+.finance-page {
+  padding: 24px;
+  background: #f8fafc;
+}
+
+/* ================= HEADER ================= */
+.ledger-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+
+  h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 700;
+    color: #0f172a;
+
+    .ledger-no {
+      font-size: 14px;
+      margin-left: 8px;
+      color: #64748b;
+    }
+  }
+
+  .muted {
+    font-size: 13px;
+    color: #64748b;
+  }
+
+  .actions {
+    display: flex;
+    gap: 10px;
+  }
+}
+
+/* ================= IDENTITY ================= */
+.identity-card {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 18px;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+  margin-bottom: 16px;
+
+  .cell {
+    label {
+      font-size: 12px;
+      color: #64748b;
+    }
+
+    strong {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: #0f172a;
+    }
+
+    .muted {
+      font-size: 12px;
+      color: #94a3b8;
+    }
+  }
+}
+
+/* ================= SUMMARY ================= */
+.summary-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 18px;
+
+  .metric {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+
+    label {
+      font-size: 12px;
+      color: #64748b;
+    }
+
+    strong {
+      display: block;
+      font-size: 18px;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    &.positive strong {
+      color: #166534;
+    }
+
+    &.negative strong {
+      color: #991b1b;
+    }
+  }
+}
+
+/* ================= STATUS ================= */
+.status-pill {
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+
+  &.paid {
+    background: #dcfce7;
+    color: #166534;
+  }
+
+  &.partially_paid {
+    background: #fef3c7;
+    color: #92400e;
+  }
+
+  &.overdue {
+    background: #fee2e2;
+    color: #991b1b;
+  }
+}
+
+/* ================= TABS ================= */
+.tabs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+
+  button {
+    padding: 8px 18px;
+    border-radius: 999px;
+    border: none;
+    background: #e5e7eb;
+    font-size: 13px;
+    cursor: pointer;
+
+    &.active {
+      background: #2563eb;
+      color: #ffffff;
+      font-weight: 600;
+    }
+  }
+}
+
+/* ================= CARD ================= */
+.card {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+}
+
+/* ================= TABLE ================= */
+.finance-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+
+  th,
+  td {
+    padding: 14px;
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  th {
+    text-align: left;
+    font-size: 13px;
+    color: #475569;
+  }
+
+  .amount {
+    text-align: right;
+    font-weight: 600;
+  }
+
+  .total {
+    font-weight: 700;
+    background: #f8fafc;
+  }
+
+  .empty {
+    text-align: center;
+    color: #94a3b8;
+    padding: 20px;
+  }
+}
+
+/* ================= HISTORY ================= */
+.history {
+  list-style: none;
+  padding: 0;
+
+  li {
+    padding: 10px 0;
+    border-bottom: 1px dashed #e5e7eb;
+    font-size: 13px;
+  }
+}
+
+/* ================= BUTTONS ================= */
+.btn {
+  padding: 8px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  cursor: pointer;
+  border: none;
+
+  &.primary {
+    background: #2563eb;
+    color: #ffffff;
+  }
+
+  &.ghost {
+    background: transparent;
+    color: #334155;
+  }
+
+  &.danger-outline {
+    border: 1px solid #fecaca;
+    color: #991b1b;
+  }
+}
+
+.empty-box {
+  margin-top: 16px;
+  padding: 22px;
+  text-align: center;
+  color: #94a3b8;
+  background: #f8fafc;
+  border-radius: 12px;
+}

@@ -1,0 +1,158 @@
+<section class="finance-page" *ngIf="demand">
+  <!-- ================= LEDGER HEADER ================= -->
+  <header class="ledger-header">
+    <div class="left">
+      <h1>
+        Fee Demand Ledger
+        <span class="ledger-no">#{{ demand.demandNo }}</span>
+      </h1>
+      <p class="muted">Academic Year {{ demand.academicYear || '—' }}</p>
+    </div>
+
+    <div class="actions">
+      <button class="btn ghost" (click)="printDemand()">Print</button>
+      <button class="btn ghost danger-outline" (click)="initiateRefund()">Refund</button>
+      <button class="btn primary" *ngIf="canCollect" (click)="collectPayment()">
+        Collect Payment
+      </button>
+    </div>
+  </header>
+
+  <!-- ================= STUDENT IDENTITY ================= -->
+  <section class="identity-card">
+    <div class="cell">
+      <label>Student</label>
+      <strong>{{ demand.studentName }}</strong>
+      <span class="muted">Adm No: {{ demand.admissionNo }}</span>
+    </div>
+
+    <div class="cell">
+      <label>Class</label>
+      <strong>{{ demand.className }}</strong>
+    </div>
+
+    <div class="cell">
+      <label>Guardian</label>
+      <strong>{{ demand.guardianName }}</strong>
+      <span class="muted">{{ demand.guardianMobile || '—' }}</span>
+    </div>
+
+    <div class="cell">
+      <label>Status</label>
+      <span class="status-pill {{ demand.status | lowercase }}">
+        {{ statusLabel }}
+      </span>
+    </div>
+  </section>
+
+  <!-- ================= FINANCIAL SUMMARY ================= -->
+  <section class="summary-strip">
+    <div class="metric">
+      <label>Total Fee</label>
+      <strong>₹ {{ demand.totalAmount | number }}</strong>
+    </div>
+
+    <div class="metric positive">
+      <label>Paid Amount</label>
+      <strong>₹ {{ demand.paidAmount | number }}</strong>
+    </div>
+
+    <div class="metric negative">
+      <label>Outstanding Balance</label>
+      <strong>₹ {{ demand.balanceAmount | number }}</strong>
+    </div>
+
+    <div class="metric">
+      <label>Due Date</label>
+      <strong>{{ demand.dueDate | date: 'mediumDate' }}</strong>
+    </div>
+  </section>
+
+  <!-- ================= TABS ================= -->
+  <nav class="tabs">
+    <button [class.active]="activeTab === 'SUMMARY'" (click)="setTab('SUMMARY')">
+      Fee Breakdown
+    </button>
+    <button [class.active]="activeTab === 'PAYMENTS'" (click)="setTab('PAYMENTS')">Payments</button>
+    <button [class.active]="activeTab === 'ADJUSTMENTS'" (click)="setTab('ADJUSTMENTS')">
+      Adjustments
+    </button>
+    <button [class.active]="activeTab === 'HISTORY'" (click)="setTab('HISTORY')">
+      Audit Trail
+    </button>
+  </nav>
+
+  <!-- ================= SUMMARY TAB ================= -->
+  <section class="card" *ngIf="activeTab === 'SUMMARY'">
+    <h3>Fee Components</h3>
+
+    <table class="finance-table">
+      <tbody>
+        <tr *ngFor="let item of demand.items">
+          <td>{{ item.description }}</td>
+          <td class="amount">₹ {{ item.amount | number }}</td>
+        </tr>
+
+        <tr class="total">
+          <td>Total</td>
+          <td class="amount">₹ {{ demand.totalAmount | number }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ================= PAYMENTS TAB ================= -->
+  <section class="card" *ngIf="activeTab === 'PAYMENTS'">
+    <h3>Payments Received</h3>
+
+    <table class="finance-table">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Mode</th>
+          <th>Reference</th>
+          <th class="amount">Amount</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let p of payments">
+          <td>{{ p.paymentDate | date: 'mediumDate' }}</td>
+          <td>{{ p.mode }}</td>
+          <td>{{ p.referenceNo || '—' }}</td>
+          <td class="amount">₹ {{ p.amount | number }}</td>
+          <td>{{ p.status }}</td>
+        </tr>
+
+        <tr *ngIf="payments.length === 0">
+          <td colspan="5" class="empty">No payments recorded against this demand</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ================= ADJUSTMENTS TAB ================= -->
+  <section class="card" *ngIf="activeTab === 'ADJUSTMENTS'">
+    <h3>Adjustments & Concessions</h3>
+    <p class="muted">Includes concessions, late fee waivers, or credit notes.</p>
+
+    <div class="empty-box">No adjustments have been applied to this fee demand.</div>
+  </section>
+
+  <!-- ================= AUDIT TAB ================= -->
+  <section class="card" *ngIf="activeTab === 'HISTORY'">
+    <h3>Audit History</h3>
+
+    <ul class="history">
+      <li>
+        Fee demand generated on
+        <strong>{{ demand.createdAt | date: 'medium' }}</strong>
+      </li>
+      <li *ngIf="demand.updatedAt">
+        Last modified on
+        <strong>{{ demand.updatedAt | date: 'medium' }}</strong>
+      </li>
+    </ul>
+  </section>
+</section>

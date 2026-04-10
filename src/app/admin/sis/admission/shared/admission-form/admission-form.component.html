@@ -1,0 +1,489 @@
+<section class="admission-page" [formGroup]="form">
+  <!-- ================= HEADER ================= -->
+  <header class="page-header">
+    <h1>{{ mode === 'ADD' ? 'New Student Admission' : 'Edit Student Admission' }}</h1>
+    <p class="muted">You can save this form as draft at any stage.</p>
+  </header>
+
+  <!-- ================= STEPPER ================= -->
+  <nav class="stepper">
+    <div class="step" *ngFor="let s of [1, 2, 3, 4, 5, 6]" [class.active]="step === s">
+      <span class="index">{{ s }}</span>
+      <span class="label">
+        {{
+          s === 1
+            ? 'Student'
+            : s === 2
+              ? 'Enrollment'
+              : s === 3
+                ? 'Guardian'
+                : s === 4
+                  ? 'Documents'
+                  : s === 5
+                    ? 'Fees'
+                    : 'Review'
+        }}
+      </span>
+    </div>
+  </nav>
+
+  <!-- ================= CARD ================= -->
+  <div class="card">
+    <!-- ================= STUDENT ================= -->
+    <ng-container *ngIf="step === 1">
+      <h2>Student Information</h2>
+      <p class="hint">As per birth certificate / Aadhaar</p>
+
+      <div class="form-grid">
+        <label>First Name * <input formControlName="firstName" /></label>
+        <label>Middle Name <input formControlName="middleName" /></label>
+        <label>Last Name * <input formControlName="lastName" /></label>
+
+        <label>
+          Gender
+          <select formControlName="gender">
+            <option>MALE</option>
+            <option>FEMALE</option>
+            <option>OTHER</option>
+          </select>
+        </label>
+
+        <label>Date of Birth * <input type="date" formControlName="dob" /></label>
+        <label>Blood Group <input formControlName="bloodGroup" /></label>
+
+        <label>Aadhaar Number <input formControlName="aadhaar" /></label>
+        <label>Religion <input formControlName="religion" /></label>
+
+        <label>
+          Category
+          <select formControlName="category">
+            <option>GENERAL</option>
+            <option>OBC</option>
+            <option>SC</option>
+            <option>ST</option>
+          </select>
+        </label>
+
+        <label>Mother Tongue <input formControlName="motherTongue" /></label>
+
+        <label class="full">
+          Medical Notes / Allergies
+          <textarea rows="2" formControlName="medicalNotes"></textarea>
+        </label>
+
+        <div class="checkbox-row full">
+          <label class="check">
+            <input type="checkbox" formControlName="hasDisability" />
+            <span>Child has any disability</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- ================= ADDRESS ================= -->
+      <h3>Address</h3>
+
+      <div class="address-card" formGroupName="address">
+        <h4>Current Address</h4>
+
+        <div class="form-grid">
+          <label class="full">Address Line * <input formControlName="currentAddress" /></label>
+          <label>City * <input formControlName="city" /></label>
+          <label>State * <input formControlName="state" /></label>
+          <label>Pincode * <input formControlName="pincode" /></label>
+        </div>
+
+        <div class="address-toggle">
+          <span>Permanent address same as current</span>
+          <label class="switch">
+            <input type="checkbox" formControlName="sameAsPermanent" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="permanent-address" *ngIf="!form.get('address.sameAsPermanent')?.value">
+          <h4>Permanent Address</h4>
+
+          <div class="form-grid">
+            <label class="full">
+              Address Line * <input formControlName="permanentAddress" />
+            </label>
+            <label>City * <input formControlName="permanentCity" /></label>
+            <label>State * <input formControlName="permanentState" /></label>
+            <label>Pincode * <input formControlName="permanentPincode" /></label>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- ================= ENROLLMENT ================= -->
+    <ng-container *ngIf="step === 2">
+      <h2>Enrollment Details</h2>
+
+      <div class="form-grid">
+        <label>
+          Academic Year *
+          <select formControlName="academicYear">
+            <option>2024-25</option>
+            <option>2025-26</option>
+          </select>
+        </label>
+
+        <label>
+          Class *
+          <select formControlName="classId">
+            <option value="">Select Class</option>
+            <option *ngFor="let c of classes" [value]="c.id">{{ c.name }}</option>
+          </select>
+        </label>
+
+        <label>
+          Section *
+          <select formControlName="sectionId">
+            <option value="">Select Section</option>
+            <option *ngFor="let s of filteredSections" [value]="s.id">{{ s.name }}</option>
+          </select>
+        </label>
+
+        <label>
+          Admission Type
+          <select formControlName="admissionType">
+            <option>NEW</option>
+            <option>TRANSFER</option>
+            <option>PROMOTION</option>
+          </select>
+        </label>
+
+        <label>Admission Date <input type="date" formControlName="admissionDate" /></label>
+        <label>Roll Number <input formControlName="rollNumber" /></label>
+
+        <label>
+          Medium
+          <select formControlName="medium">
+            <option>English</option>
+            <option>Hindi</option>
+          </select>
+        </label>
+
+        <label>House <input formControlName="house" /></label>
+      </div>
+    </ng-container>
+
+    <!-- ================= GUARDIANS ================= -->
+    <ng-container *ngIf="step === 3">
+      <h2>Guardian Information</h2>
+      <p class="hint">Search and link existing guardians or add new ones for this student</p>
+
+      <!-- ================= SEARCH EXISTING ================= -->
+      <div class="info-box">
+        <strong>Is guardian already registered?</strong>
+        <p class="muted">Search by name or mobile number to avoid duplicate guardian records</p>
+
+        <input
+          #guardianSearchInput
+          class="search"
+          placeholder="Search guardian by name or mobile"
+          [value]="guardianSearch"
+          (input)="onGuardianSearch(guardianSearchInput.value)"
+          type="text"
+        />
+
+        <!-- SEARCH RESULTS -->
+        <div
+          class="search-result"
+          *ngFor="let g of filteredGuardians"
+          (click)="linkExistingGuardian(g)"
+        >
+          <strong>{{ g.name }}</strong>
+          <span class="muted">• {{ g.phone }}</span>
+
+          <div class="chips" *ngIf="g.linkedStudents?.length">
+            <span *ngFor="let s of g.linkedStudents">{{ s }}</span>
+          </div>
+        </div>
+
+        <p class="muted" *ngIf="guardianSearch && !filteredGuardians.length">
+          No matching guardians found
+        </p>
+      </div>
+
+      <!-- ================= ADD NEW ================= -->
+      <button type="button" class="secondary" (click)="addNewGuardian()">+ Add New Guardian</button>
+
+      <!-- ================= LINKED / NEW GUARDIANS ================= -->
+      <div formArrayName="guardians">
+        <div
+          class="guardian-card"
+          *ngFor="let _ of guardiansFormArray.controls; let i = index"
+          [formGroupName]="i"
+        >
+          <div class="guardian-header">
+            <strong>
+              {{ guardiansFormArray.at(i).value.isExisting ? 'Linked Guardian' : 'New Guardian' }}
+              {{ i + 1 }}
+            </strong>
+
+            <button
+              type="button"
+              class="ghost"
+              *ngIf="guardiansFormArray.length > 1"
+              (click)="removeGuardian(i)"
+            >
+              Remove
+            </button>
+          </div>
+
+          <div class="form-grid">
+            <label>
+              Name *
+              <input formControlName="name" />
+            </label>
+
+            <label>
+              Relation
+              <select formControlName="relation">
+                <option>FATHER</option>
+                <option>MOTHER</option>
+                <option>GUARDIAN</option>
+              </select>
+            </label>
+
+            <label>
+              Mobile *
+              <input formControlName="phone" />
+            </label>
+
+            <label>
+              Email
+              <input formControlName="email" />
+            </label>
+          </div>
+
+          <div class="flags">
+            <label class="check">
+              <input type="checkbox" formControlName="isPrimary" />
+              Primary
+            </label>
+
+            <label class="check">
+              <input type="checkbox" formControlName="emergencyContact" />
+              Emergency
+            </label>
+
+            <label class="check">
+              <input type="checkbox" formControlName="pickupAllowed" />
+              Pickup
+            </label>
+
+            <label class="check">
+              <input type="checkbox" formControlName="feeResponsible" />
+              Fee
+            </label>
+
+            <label class="check">
+              <input type="checkbox" formControlName="academicResponsible" />
+              Academic
+            </label>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- ================= DOCUMENTS ================= -->
+    <ng-container *ngIf="step === 4">
+      <h2>Documents</h2>
+
+      <div class="doc-grid">
+        <div class="doc-card" *ngFor="let d of documents; let i = index">
+          <strong>{{ d.type }}</strong>
+          <span *ngIf="d.required" class="required">Required</span>
+          <input type="file" (change)="uploadDoc($event, i)" />
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- ================= FEES ================= -->
+    <ng-container *ngIf="step === 5">
+      <h2>Fee Details</h2>
+
+      <div class="form-grid">
+        <label>
+          Fee Plan
+          <select formControlName="feePlan">
+            <option>STANDARD</option>
+            <option>RTE</option>
+            <option>STAFF</option>
+            <option>CUSTOM</option>
+          </select>
+        </label>
+
+        <label>
+          Fee Category
+          <select formControlName="feeCategory">
+            <option>NEW</option>
+            <option>OLD</option>
+            <option>TRANSFER</option>
+          </select>
+        </label>
+
+        <label>Concession Amount <input formControlName="concessionAmount" /></label>
+        <label>Concession Reason <input formControlName="concessionReason" /></label>
+      </div>
+    </ng-container>
+  </div>
+  <!-- ================= REVIEW ================= -->
+  <ng-container *ngIf="step === 6">
+    <h2>Review & Confirm Admission</h2>
+    <p class="hint">Carefully review all details before final submission</p>
+
+    <!-- ================= STUDENT SUMMARY ================= -->
+    <div class="review-card">
+      <div class="review-header">
+        <h3>Student Profile</h3>
+        <button class="ghost" type="button" (click)="goToStep(1)">Edit</button>
+      </div>
+
+      <div class="review-kv">
+        <div>
+          <span>Name</span><strong>{{ form.value.firstName }} {{ form.value.lastName }}</strong>
+        </div>
+        <div>
+          <span>Gender</span><strong>{{ form.value.gender }}</strong>
+        </div>
+        <div>
+          <span>Date of Birth</span><strong>{{ form.value.dob }}</strong>
+        </div>
+        <div>
+          <span>Category</span><strong>{{ form.value.category }}</strong>
+        </div>
+        <div>
+          <span>Mother Tongue</span><strong>{{ form.value.motherTongue || '-' }}</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= ENROLLMENT ================= -->
+    <div class="review-card">
+      <div class="review-header">
+        <h3>Enrollment Details</h3>
+        <button class="ghost" type="button" (click)="goToStep(2)">Edit</button>
+      </div>
+
+      <div class="review-kv">
+        <div>
+          <span>Academic Year</span><strong>{{ form.value.academicYear }}</strong>
+        </div>
+        <div>
+          <span>Class</span><strong>{{ form.value.classId }}</strong>
+        </div>
+        <div>
+          <span>Section</span><strong>{{ form.value.sectionId }}</strong>
+        </div>
+        <div>
+          <span>Admission Type</span><strong>{{ form.value.admissionType }}</strong>
+        </div>
+        <div>
+          <span>Medium</span><strong>{{ form.value.medium }}</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= GUARDIANS ================= -->
+    <div class="review-card">
+      <div class="review-header">
+        <h3>Guardians</h3>
+        <button class="ghost" type="button" (click)="goToStep(3)">Edit</button>
+      </div>
+
+      <div class="guardian-review-grid">
+        <div class="guardian-review-card" *ngFor="let g of guardiansFormArray.value">
+          <div class="guardian-title">
+            <strong>{{ g.name }}</strong>
+            <span class="muted">({{ g.relation }})</span>
+          </div>
+
+          <div class="chips">
+            <span class="chip primary" *ngIf="g.isPrimary">Primary</span>
+            <span class="chip fee" *ngIf="g.feeResponsible">Fee</span>
+            <span class="chip emergency" *ngIf="g.emergencyContact">Emergency</span>
+            <span class="chip pickup" *ngIf="g.pickupAllowed">Pickup</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= DOCUMENTS ================= -->
+    <div class="review-card">
+      <div class="review-header">
+        <h3>Documents</h3>
+        <button class="ghost" type="button" (click)="goToStep(4)">Edit</button>
+      </div>
+
+      <ul class="doc-review-list">
+        <li *ngFor="let d of documents">
+          <span>{{ d.type }}</span>
+          <span class="status" [class.ok]="d.file" [class.pending]="!d.file">
+            {{ d.file ? 'Uploaded' : 'Pending' }}
+          </span>
+        </li>
+      </ul>
+    </div>
+
+    <!-- ================= FEES ================= -->
+    <div class="review-card highlight">
+      <div class="review-header">
+        <h3>Fee Summary</h3>
+        <button class="ghost" type="button" (click)="goToStep(5)">Edit</button>
+      </div>
+
+      <div class="review-kv">
+        <div>
+          <span>Fee Plan</span><strong>{{ form.value.feePlan }}</strong>
+        </div>
+        <div>
+          <span>Category</span><strong>{{ form.value.feeCategory }}</strong>
+        </div>
+        <div>
+          <span>Concession</span>
+          <strong>{{ form.value.concessionAmount || '—' }}</strong>
+        </div>
+        <div>
+          <span>Estimated Total</span>
+          <strong>₹ {{ reviewFeeSummary.total | number }}</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= CONFIRM ================= -->
+    <div class="confirm-box">
+      <label class="check">
+        <input
+          type="checkbox"
+          [checked]="reviewConfirmed"
+          (change)="reviewConfirmed = $any($event.target).checked"
+        />
+        I confirm that all the above details are correct
+      </label>
+    </div>
+  </ng-container>
+
+  <!-- ================= ACTIONS ================= -->
+  <footer class="actions">
+    <button type="button" (click)="back()" [disabled]="step === 1">Back</button>
+
+    <button type="button" class="secondary" (click)="saveAsDraft()">Save Draft</button>
+
+    <button *ngIf="step < 6" type="button" class="primary" (click)="next()">Next</button>
+
+    <button
+      *ngIf="step === 6"
+      type="button"
+      class="primary"
+      [disabled]="!reviewConfirmed"
+      (click)="submit()"
+    >
+      Confirm & Submit
+    </button>
+  </footer>
+</section>

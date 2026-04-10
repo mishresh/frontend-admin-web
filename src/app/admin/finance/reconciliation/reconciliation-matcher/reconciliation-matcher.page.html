@@ -1,0 +1,51 @@
+<section class="finance-page">
+  <!-- HEADER -->
+  <header class="page-header">
+    <h1>Bank Reconciliation</h1>
+    <p class="muted">Match imported bank transactions with confirmed system receipts.</p>
+  </header>
+
+  <div class="layout">
+    <!-- BANK TRANSACTIONS -->
+    <section class="panel">
+      <h3>Unmatched Bank Transactions</h3>
+
+      <div
+        class="txn"
+        *ngFor="let t of bankTxns"
+        [class.active]="t === selectedTxn"
+        (click)="selectTransaction(t)"
+      >
+        <div class="row">
+          <strong>{{ t.narration }}</strong>
+          <span class="amount">₹ {{ t.amount | number }}</span>
+        </div>
+        <div class="meta">{{ t.transactionDate }} • {{ t.bankName }}</div>
+      </div>
+
+      <div class="empty" *ngIf="bankTxns.length === 0">All transactions reconciled 🎉</div>
+    </section>
+
+    <!-- MATCH SUGGESTIONS -->
+    <section class="panel right" *ngIf="selectedTxn">
+      <h3>Suggested Matches</h3>
+
+      <div class="suggestion" *ngFor="let s of suggestions">
+        <div class="info">
+          <strong>{{ s.payment.studentName }}</strong>
+          <div class="meta">
+            {{ s.payment.className }}-{{ s.payment.sectionName }} •
+            {{ s.payment.guardianName }}
+          </div>
+          <div class="meta">Receipt {{ s.payment.receiptNo }} • ₹{{ s.payment.amount }}</div>
+        </div>
+
+        <span class="confidence">{{ s.confidence }}%</span>
+
+        <button class="btn primary" (click)="confirm(s)">Confirm</button>
+      </div>
+
+      <button class="btn danger outline" (click)="markException()">Mark as Exception</button>
+    </section>
+  </div>
+</section>

@@ -1,0 +1,177 @@
+<section class="finance-page cashier-ledger">
+  <!-- ================= HEADER ================= -->
+  <header class="page-header">
+    <div class="title">
+      <h1>Cashier · Fee Collection Ledger</h1>
+      <p class="muted">
+        Collect pending student fees, issue instant receipts, and maintain a real-time audit trail.
+      </p>
+    </div>
+
+    <div class="header-meta">
+      <span>
+        Showing <strong>1–10</strong> of
+        <strong>{{ totalCount || students.length }}</strong> students
+      </span>
+    </div>
+  </header>
+
+  <!-- ================= FILTER PANEL ================= -->
+  <section class="filter-panel">
+    <div class="filters">
+      <div class="field">
+        <label>Academic Year</label>
+        <select [formControl]="academicYearCtrl">
+          <option value="2025-26">2025–26</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Class</label>
+        <select [formControl]="classCtrl">
+          <option *ngFor="let c of classes" [value]="c.value">{{ c.label }}</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Section</label>
+        <select [formControl]="sectionCtrl">
+          <option value="ALL">All Sections</option>
+          <option *ngFor="let s of sections" [value]="s">{{ s }}</option>
+        </select>
+      </div>
+
+      <div class="field search">
+        <label>Search</label>
+        <input placeholder="Student / Admission / Guardian / Mobile" [formControl]="searchCtrl" />
+      </div>
+    </div>
+
+    <!-- STATUS FILTERS -->
+    <div class="status-filters">
+      <button
+        class="status-pill"
+        [class.active]="statusCtrl.value === 'ALL'"
+        (click)="statusCtrl.setValue('ALL')"
+      >
+        All
+      </button>
+
+      <button
+        class="status-pill pending"
+        [class.active]="statusCtrl.value === 'PENDING'"
+        (click)="statusCtrl.setValue('PENDING')"
+      >
+        Pending
+      </button>
+
+      <button
+        class="status-pill partial"
+        [class.active]="statusCtrl.value === 'PARTIAL'"
+        (click)="statusCtrl.setValue('PARTIAL')"
+      >
+        Partial
+      </button>
+
+      <button
+        class="status-pill paid"
+        [class.active]="statusCtrl.value === 'PAID'"
+        (click)="statusCtrl.setValue('PAID')"
+      >
+        Paid
+      </button>
+    </div>
+  </section>
+
+  <!-- ================= TABLE CARD ================= -->
+  <section class="table-card">
+    <table class="finance-table">
+      <thead>
+        <tr>
+          <th>Student</th>
+          <th>Guardian</th>
+          <th>Fee Summary</th>
+          <th>Status</th>
+          <th class="right">Action</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let s of students">
+          <!-- STUDENT -->
+          <td>
+            <div class="student">
+              <div class="name">{{ s.studentName }}</div>
+              <div class="sub">{{ s.admissionNo }} · {{ s.className }}-{{ s.sectionName }}</div>
+            </div>
+          </td>
+
+          <!-- GUARDIAN -->
+          <td>
+            <div class="student">
+              <div class="name">{{ s.guardianName }}</div>
+              <div class="sub">{{ s.guardianMobile }}</div>
+            </div>
+          </td>
+
+          <!-- FEES -->
+          <td>
+            <div class="fee-summary">
+              <span>Total ₹{{ s.totalAmount }}</span>
+              <span class="paid">Paid ₹{{ s.paidAmount }}</span>
+              <span class="due" *ngIf="s.pendingAmount > 0"> Due ₹{{ s.pendingAmount }} </span>
+              <span class="settled" *ngIf="s.pendingAmount === 0"> Fully Settled </span>
+            </div>
+          </td>
+
+          <!-- STATUS -->
+          <td>
+            <span
+              class="status-pill"
+              [class.pending]="s.status === 'PENDING'"
+              [class.partial]="s.status === 'PARTIAL'"
+              [class.paid]="s.status === 'PAID'"
+            >
+              {{ s.status }}
+            </span>
+          </td>
+
+          <!-- ACTION -->
+          <td class="right">
+            <button
+              class="btn link"
+              [disabled]="s.status === 'PAID'"
+              (click)="openCollectDrawer(s)"
+            >
+              {{ s.status === 'PAID' ? 'Completed' : 'Collect Fee →' }}
+            </button>
+          </td>
+        </tr>
+
+        <tr *ngIf="students.length === 0">
+          <td colspan="5" class="empty">No students match the selected filters</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ================= PAGINATION ================= -->
+  <div class="pagination">
+    <span>
+      Showing <strong>1–10</strong> of
+      <strong>{{ totalCount || students.length }}</strong>
+    </span>
+
+    <div class="controls">
+      <button class="page-btn disabled">← Previous</button>
+      <button class="page-btn">Next →</button>
+    </div>
+  </div>
+
+  <!-- ================= COLLECT DRAWER ================= -->
+  <vl-collect-fee-drawer
+    *ngIf="selectedStudent"
+    [student]="selectedStudent"
+    (close)="closeDrawer()"
+  ></vl-collect-fee-drawer>
+</section>

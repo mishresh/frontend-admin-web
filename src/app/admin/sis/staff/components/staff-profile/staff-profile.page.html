@@ -1,0 +1,116 @@
+<aside class="slide-over" role="dialog" aria-modal="true">
+  <div class="panel">
+    <button class="close" (click)="doClose()">✕</button>
+
+    <ng-container *ngIf="staff$ | async as s">
+      <!-- HEADER -->
+      <div class="head">
+        <div class="avatar-large">
+          {{ s.displayName.charAt(0) }}
+        </div>
+
+        <div class="hdr-meta">
+          <h2>{{ s.displayName }}</h2>
+
+          <div class="sub">
+            {{ s.employeeId }} • {{ s.role }}
+            <ng-container *ngIf="s.department"> • {{ s.department }} </ng-container>
+          </div>
+
+          <div class="contact">
+            📞 {{ s.primaryMobile || '—' }}
+            <span *ngIf="s.primaryEmail"> • ✉️ {{ s.primaryEmail }} </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTIONS -->
+      <div class="sections">
+        <!-- BASIC DETAILS -->
+        <section class="card">
+          <h4>Basic Details</h4>
+          <p><strong>Gender:</strong> {{ s.gender || '—' }}</p>
+          <p><strong>Date of Birth:</strong> {{ s.dateOfBirth || '—' }}</p>
+          <p><strong>Status:</strong> {{ s.status }}</p>
+        </section>
+
+        <!-- EMPLOYMENT -->
+        <section class="card">
+          <h4>Employment</h4>
+          <p><strong>Designation:</strong> {{ s.designation || '—' }}</p>
+          <p><strong>Employment Type:</strong> {{ s.employmentType || '—' }}</p>
+          <p><strong>Date of Joining:</strong> {{ s.dateOfJoining || '—' }}</p>
+        </section>
+
+        <!-- TEACHING -->
+        <section class="card" *ngIf="isTeacher(s)">
+          <h4>Teaching Details</h4>
+          <p><strong>Teacher Type:</strong> {{ s.teacherType || '—' }}</p>
+
+          <p>
+            <strong>Subjects:</strong>
+            {{ s.subjects && s.subjects.length ? s.subjects.join(', ') : '—' }}
+          </p>
+
+          <p>
+            <strong>CTET Qualified:</strong>
+            {{ s.ctetQualified ? 'Yes' : 'No' }}
+          </p>
+        </section>
+
+        <!-- CLASS ASSIGNMENTS -->
+        <section class="card">
+          <h4>Class Assignments</h4>
+
+          <ng-container *ngIf="s.classAssignments?.length; else noClasses">
+            <div class="assign" *ngFor="let c of s.classAssignments">
+              <strong>{{ c.academicYear }}</strong> • Class {{ c.classId }}{{ c.section }} •
+              {{ c.role }}
+              <span *ngIf="c.subject"> • {{ c.subject }}</span>
+            </div>
+          </ng-container>
+
+          <ng-template #noClasses>
+            <div class="muted">No class assignments</div>
+          </ng-template>
+        </section>
+
+        <!-- DOCUMENTS -->
+        <section class="card">
+          <h4>Documents</h4>
+
+          <ng-container *ngIf="s.documents?.length; else noDocs">
+            <div class="doc" *ngFor="let d of s.documents">
+              {{ d.type }} —
+              <span [class.ok]="d.verified" [class.warn]="!d.verified">
+                {{ d.verified ? 'Verified' : 'Pending' }}
+              </span>
+            </div>
+          </ng-container>
+
+          <ng-template #noDocs>
+            <div class="muted">No documents uploaded</div>
+          </ng-template>
+        </section>
+
+        <!-- PORTAL ACCESS -->
+        <section class="card">
+          <h4>Portal Access</h4>
+          <p><strong>Enabled:</strong> {{ s.portalAccessEnabled ? 'Yes' : 'No' }}</p>
+          <p><strong>Login Method:</strong> {{ s.loginMethod || '—' }}</p>
+          <p><strong>Last Login:</strong> {{ s.lastLoginAt || '—' }}</p>
+        </section>
+
+        <!-- ACTIONS -->
+        <section class="card actions">
+          <button class="btn primary" (click)="editStaff(s.id)">Edit Staff</button>
+
+          <button class="btn outline" (click)="openAssign(s)">Assign Class</button>
+        </section>
+      </div>
+
+      <!-- ASSIGN CLASS MODAL -->
+      <app-assign-class-dialog *ngIf="showAssign" [staff]="selectedStaff" (close)="closeAssign()" />
+    </ng-container>
+  </div>
+</aside>

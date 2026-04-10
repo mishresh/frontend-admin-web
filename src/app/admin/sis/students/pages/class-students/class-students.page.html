@@ -1,0 +1,27 @@
+<!-- src/app/admin/sis/students/pages/class-students/class-students.page.html -->
+<section class="class-page">
+  <header class="header">
+    <div>
+      <h2>Class {{ classId }} · Section {{ sectionId }}</h2>
+      <p class="muted">Students of this class / section</p>
+    </div>
+
+    <div class="actions">
+      <a class="btn primary" routerLink="/sis/students/new">+ Add Student</a>
+      <button class="btn ghost">Attendance</button>
+      <button class="btn ghost">Export</button>
+    </div>
+  </header>
+
+  <div class="students-list">
+    <ul>
+      <li *ngFor="let s of students$ | async">
+        <a [routerLink]="['/sis/students', s.id]">
+          <strong>{{ s.firstName }} {{ s.lastName }}</strong>
+          <span class="muted"> · {{ s.admissionNo }}</span>
+          <span class="right muted">{{ s.primaryGuardian?.name || '-' }}</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+</section>

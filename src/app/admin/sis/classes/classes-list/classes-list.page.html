@@ -1,0 +1,80 @@
+<section class="page">
+  <!-- HEADER -->
+  <header class="page-header">
+    <div>
+      <h1>Classes</h1>
+      <p class="subtitle">Academic structure & teaching assignments (read-only)</p>
+    </div>
+
+    <div class="filters">
+      <select (change)="changeYear($any($event.target).value)">
+        <option value="2025-26">AY 2025–26</option>
+      </select>
+
+      <select (change)="filterClass($any($event.target).value)">
+        <option value="ALL">All Classes</option>
+        <option *ngFor="let c of classOptions">{{ c }}</option>
+      </select>
+
+      <input
+        placeholder="Search class / section / teacher"
+        (input)="search($any($event.target).value)"
+      />
+    </div>
+  </header>
+
+  <!-- GROUPED LIST -->
+  <ng-container *ngIf="view$ | async as groups">
+    <div *ngFor="let group of groups" class="class-group">
+      <h2 class="class-title">Class {{ group.className }}</h2>
+
+      <div class="section-list">
+        <div class="section-row" *ngFor="let s of group.sections">
+          <div class="section-left">
+            <div class="section-name">
+              Section {{ s.section }}
+
+              <!-- ASSIGNMENT HEALTH -->
+              <span
+                class="health"
+                [class.ok]="s.assignmentStatus === 'COMPLETE'"
+                [class.warn]="s.assignmentStatus === 'PARTIAL'"
+                [class.bad]="s.assignmentStatus === 'MISSING'"
+              >
+                {{ s.assignmentStatus }}
+              </span>
+            </div>
+
+            <div class="meta">
+              <span>
+                Class Teacher:
+                <strong>{{ s.classTeacher?.name || 'Not assigned' }}</strong>
+              </span>
+              <span>
+                Students:
+                <strong>{{ s.strength }}</strong>
+              </span>
+            </div>
+          </div>
+
+          <div class="section-actions">
+            <a class="btn link" [routerLink]="['/sis/classes', s.id]"> Open </a>
+
+            <button type="button" class="btn ghost" (click)="openAssignments(s)">
+              View Assignments
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="groups.length === 0" class="empty">No classes found for selected filters.</div>
+  </ng-container>
+
+  <!-- ASSIGNMENTS DRAWER -->
+  <class-assignments-drawer
+    *ngIf="selectedSection"
+    [section]="selectedSection"
+    (close)="selectedSection = undefined"
+  ></class-assignments-drawer>
+</section>

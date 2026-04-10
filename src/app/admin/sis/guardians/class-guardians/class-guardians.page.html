@@ -1,0 +1,55 @@
+<section class="page">
+  <header>
+    <h2>Class Guardians</h2>
+    <p class="muted">Student-first operational guardian view</p>
+  </header>
+
+  <!-- FILTER BAR -->
+  <div class="filters">
+    <select (change)="setClass($any($event.target).value)">
+      <option value="">Class</option>
+      <option>I</option>
+      <option>II</option>
+      <option>III</option>
+      <option>IV</option>
+      <option>V</option>
+    </select>
+
+    <select (change)="setSection($any($event.target).value)">
+      <option value="">Section</option>
+      <option>A</option>
+      <option>B</option>
+      <option>C</option>
+    </select>
+
+    <label>
+      <input type="checkbox" (change)="toggleEmergency($any($event.target).checked)" />
+      Emergency
+    </label>
+
+    <label>
+      <input type="checkbox" (change)="togglePickup($any($event.target).checked)" />
+      Pickup
+    </label>
+
+    <label>
+      <input type="checkbox" (change)="toggleFee($any($event.target).checked)" />
+      Fee
+    </label>
+  </div>
+
+  <!-- STUDENT-FIRST VIEW -->
+  <div *ngFor="let student of groupedByStudent | keyvalue">
+    <h3>{{ student.key }}</h3>
+
+    <div *ngFor="let row of student.value" class="guardian-row">
+      <strong>{{ row.guardian.name }}</strong>
+      <span class="muted">{{ row.guardian.mobile }}</span>
+
+      <span class="pill" *ngIf="row.link.isPrimary">Primary</span>
+      <span class="pill warn" *ngIf="row.link.emergencyContact">Emergency</span>
+      <span class="pill success" *ngIf="row.link.pickupAllowed">Pickup</span>
+      <span class="pill success" *ngIf="row.link.feeResponsible">Fee</span>
+    </div>
+  </div>
+</section>

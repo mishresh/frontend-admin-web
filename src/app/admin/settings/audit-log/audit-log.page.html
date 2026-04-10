@@ -1,0 +1,14 @@
+<h2>Audit Logs</h2>
+
+<div class="log" *ngFor="let l of logs$ | async">
+  <div class="top">
+    <strong>{{ l.action }}</strong>
+    <span>{{ l.timestamp | date: 'short' }}</span>
+  </div>
+
+  <div class="meta">{{ l.actor }} • {{ l.entityType }} • {{ l.entityRef }}</div>
+
+  <div class="details">
+    {{ l.details }}
+  </div>
+</div>

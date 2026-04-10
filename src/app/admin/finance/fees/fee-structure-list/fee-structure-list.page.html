@@ -1,0 +1,89 @@
+<section class="finance-page">
+  <!-- HEADER -->
+  <header class="page-header">
+    <div>
+      <h1>Fee Structures</h1>
+      <p class="muted">Define, lock, and manage fee structures across academic years.</p>
+    </div>
+
+    <button class="btn primary" (click)="create()">+ Create Fee Structure</button>
+  </header>
+
+  <!-- FILTERS -->
+  <section class="filters">
+    <div class="field">
+      <label>Academic Year</label>
+      <select [(ngModel)]="selectedYear" (change)="applyFilters()">
+        <option value="">All</option>
+        <option *ngFor="let y of academicYears" [value]="y">
+          {{ y }}
+        </option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Class</label>
+      <select [(ngModel)]="selectedClass" (change)="applyFilters()">
+        <option value="">All</option>
+        <option *ngFor="let c of classes" [value]="c">Class {{ c }}</option>
+      </select>
+    </div>
+  </section>
+
+  <!-- TABLE -->
+  <table class="finance-table">
+    <thead>
+      <tr>
+        <th>Structure Name</th>
+        <th>Classes</th>
+        <th>Total Amount (₹)</th>
+        <th>Status</th>
+        <th class="actions">Actions</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <tr *ngFor="let fs of filteredStructures">
+        <td class="name">
+          {{ fs.name }}
+          <span *ngIf="isLocked(fs)" class="lock">🔒</span>
+        </td>
+
+        <td>
+          <span class="pill" *ngFor="let c of fs.applicableClasses">
+            {{ c }}
+          </span>
+        </td>
+
+        <td class="amount">₹ {{ totalAmount(fs) | number }}</td>
+
+        <td>
+          <span
+            class="status"
+            [class.active]="fs.status === 'ACTIVE'"
+            [class.draft]="fs.status === 'DRAFT'"
+            [class.archived]="fs.status === 'ARCHIVED'"
+          >
+            {{ fs.status }}
+          </span>
+
+          <span *ngIf="fs.usedForDemand" class="badge used"> Used by Students </span>
+        </td>
+
+        <td class="actions">
+          <button class="link" [disabled]="isLocked(fs)" (click)="edit(fs)">Edit</button>
+
+          <button class="link primary" (click)="clone(fs)">Clone</button>
+
+          <button class="link danger" *ngIf="fs.status !== 'ARCHIVED'" (click)="archive(fs)">
+            Archive
+          </button>
+        </td>
+      </tr>
+
+      <tr *ngIf="!loading && filteredStructures.length === 0">
+        <td colspan="5" class="empty">No fee structures match the selected filters.</td>
+      </tr>
+    </tbody>
+  </table>
+</section>

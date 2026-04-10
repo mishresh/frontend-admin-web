@@ -1,0 +1,146 @@
+<section class="staff-page">
+  <!-- HEADER -->
+  <header class="staff-header">
+    <div class="title">
+      <h1>Staff</h1>
+      <div class="muted">Manage teachers, roles, assignments & availability</div>
+    </div>
+
+    <div class="controls">
+      <input
+        type="text"
+        placeholder="Search name / emp id / class / mobile"
+        (input)="onSearch($any($event.target).value)"
+      />
+
+      <select (change)="onRole($any($event.target).value)">
+        <option value="ALL">All Roles</option>
+        <option *ngFor="let r of roles" [value]="r">{{ r }}</option>
+      </select>
+
+      <!-- UI READY FILTERS -->
+      <select>
+        <option value="ALL">All Status</option>
+        <option value="ACTIVE">Active</option>
+        <option value="INACTIVE">Inactive</option>
+      </select>
+
+      <select>
+        <option value="ALL">Assignment</option>
+        <option value="ASSIGNED">Assigned</option>
+        <option value="UNASSIGNED">Unassigned</option>
+      </select>
+
+      <a class="btn outline" routerLink="/sis/academics">Academic Ops</a>
+      <a class="btn primary" routerLink="/sis/staff/new">Add Staff</a>
+    </div>
+  </header>
+
+  <!-- LIST -->
+  <div class="table-shell">
+    <table class="staff-table">
+      <thead>
+        <tr>
+          <th>Staff <span class="sort">↕</span></th>
+          <th>Role <span class="sort">↕</span></th>
+          <th>Classes</th>
+          <th>Primary Assignment <span class="sort">↕</span></th>
+          <th>Status</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let s of view$ | async; trackBy: trackById" (click)="openProfile(s.id)">
+          <!-- STAFF -->
+          <td>
+            <div class="staff-cell">
+              <div class="avatar">{{ s.displayName[0] }}</div>
+              <div>
+                <div class="name">{{ s.displayName }}</div>
+                <div class="sub">{{ s.employeeId }} • {{ s.primaryMobile || 'No mobile' }}</div>
+              </div>
+            </div>
+          </td>
+
+          <!-- ROLE -->
+          <td>
+  <ng-container *ngIf="s.classAssignments?.length as count; else noClasses">
+    <span
+      class="chip"
+      *ngFor="let c of s.classAssignments | slice: 0 : 3"
+      (click)="openClass(c, $event)"
+    >
+      {{ c.classId }} {{ c.section }}
+    </span>
+
+    <span *ngIf="count > 3" class="more muted">
+      +{{ count - 3 }} more
+    </span>
+  </ng-container>
+
+  <ng-template #noClasses>
+    <span class="muted">—</span>
+  </ng-template>
+</td>
+
+
+          <!-- CLASSES -->
+          <td>
+            <ng-container *ngIf="s.classAssignments?.length; else noClasses">
+              <span
+                class="chip"
+                *ngFor="let c of s.classAssignments | slice: 0 : 3"
+                (click)="openClass(c, $event)"
+              >
+                {{ c.classId }} {{ c.section }}
+              </span>
+
+              <span *ngIf="s.classAssignments.length > 3" class="more muted">
+                +{{ s.classAssignments.length - 3 }} more
+              </span>
+            </ng-container>
+
+            <ng-template #noClasses>
+              <span class="muted">—</span>
+            </ng-template>
+          </td>
+
+          <!-- PRIMARY -->
+          <td>
+            <ng-container *ngIf="getPrimaryAssignment(s) as a; else noPrimary">
+              <a class="link" (click)="openClass(a, $event)"> {{ a.classId }} {{ a.section }} </a>
+            </ng-container>
+
+            <ng-template #noPrimary>
+              <span class="muted">Not assigned</span>
+            </ng-template>
+          </td>
+
+          <!-- STATUS -->
+          <td>
+            <span class="status-pill active">ACTIVE</span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- PAGINATION -->
+  <div class="pagination">
+    <span class="muted">Showing 1–20 staff</span>
+
+    <div class="pager">
+      <button disabled>← Prev</button>
+      <button class="active">1</button>
+      <button>2</button>
+      <button>Next →</button>
+    </div>
+  </div>
+
+  <!-- PROFILE DRAWER -->
+  <app-staff-profile
+    *ngIf="selectedStaffId"
+    [staffId]="selectedStaffId"
+    (close)="closeProfile()"
+  ></app-staff-profile>
+</section>

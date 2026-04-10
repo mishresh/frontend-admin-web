@@ -1,0 +1,21 @@
+<div class="overlay" (click)="close.emit()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <header>
+      <h3>Adjust Salary</h3>
+      <p class="muted">{{ entry.staffName }}</p>
+    </header>
+
+    <section class="body">
+      <label>Bonus</label>
+      <input type="number" [(ngModel)]="bonus" />
+
+      <label>Deduction</label>
+      <input type="number" [(ngModel)]="deduction" />
+    </section>
+
+    <footer>
+      <button class="btn ghost" (click)="close.emit()">Cancel</button>
+      <button class="btn primary" (click)="apply()">Apply</button>
+    </footer>
+  </div>
+</div>

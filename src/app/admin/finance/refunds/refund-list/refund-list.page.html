@@ -1,0 +1,139 @@
+<section class="finance-page">
+  <!-- ================= HEADER ================= -->
+  <header class="page-header">
+    <div class="title">
+      <h1>Refund Requests & Approvals</h1>
+      <p class="muted">
+        Centralized view to review, approve, and process student fee refunds with full audit trail.
+      </p>
+    </div>
+  </header>
+
+  <!-- ================= SUMMARY ================= -->
+  <section class="summary-strip">
+    <div class="summary-card pending">
+      <span class="label">Pending Approval</span>
+      <strong>{{ counts.requested }}</strong>
+    </div>
+
+    <div class="summary-card approved">
+      <span class="label">Approved</span>
+      <strong>{{ counts.approved }}</strong>
+    </div>
+
+    <div class="summary-card completed">
+      <span class="label">Processed</span>
+      <strong>{{ counts.processed }}</strong>
+    </div>
+
+    <div class="summary-card all">
+      <span class="label">Total Requests</span>
+      <strong>{{ counts.all }}</strong>
+    </div>
+  </section>
+
+  <!-- ================= FILTER TABS ================= -->
+  <nav class="filter-tabs">
+    <button [class.active]="activeFilter === 'REQUESTED'" (click)="setFilter('REQUESTED')">
+      Pending
+    </button>
+
+    <button [class.active]="activeFilter === 'APPROVED'" (click)="setFilter('APPROVED')">
+      Approved
+    </button>
+
+    <button [class.active]="activeFilter === 'PROCESSED'" (click)="setFilter('PROCESSED')">
+      Completed
+    </button>
+
+    <button [class.active]="activeFilter === 'ALL'" (click)="setFilter('ALL')">All</button>
+  </nav>
+
+  <!-- ================= TABLE CARD ================= -->
+  <section class="table-card">
+    <div class="table-meta">
+      Showing
+      <strong>{{ rangeStart }}–{{ rangeEnd }}</strong>
+      of
+      <strong>{{ filteredRefunds.length }}</strong>
+      refund requests
+    </div>
+
+    <table class="finance-table">
+      <thead>
+        <tr>
+          <th>Receipt</th>
+          <th>Student</th>
+          <th>Class</th>
+          <th>Guardian</th>
+          <th class="right">Amount (₹)</th>
+          <th>Reason</th>
+          <th>Status</th>
+          <th>Requested On</th>
+          <th class="right">Action</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let r of paginatedRefunds">
+          <td class="mono strong">{{ r.receiptNo }}</td>
+
+          <td>
+            <div class="student">
+              <div class="name">{{ r.studentName }}</div>
+              <div class="sub">{{ r.studentId }}</div>
+            </div>
+          </td>
+
+          <td>{{ r.className }}-{{ r.sectionName }}</td>
+
+          <td>{{ r.guardianName }}</td>
+
+          <td class="amount right">₹ {{ r.amount | number }}</td>
+
+          <td class="reason" [title]="r.reason">
+            {{ r.reason }}
+          </td>
+
+          <td>
+            <span
+              class="status-pill"
+              [class.pending]="r.status === 'REQUESTED'"
+              [class.approved]="r.status === 'APPROVED'"
+              [class.completed]="r.status === 'PROCESSED'"
+            >
+              {{ statusLabel(r.status) }}
+            </span>
+          </td>
+
+          <td class="muted">
+            {{ r.requestedAt | date: 'mediumDate' }}
+          </td>
+
+          <td class="right">
+            <button class="btn link" (click)="view(r)">Review →</button>
+          </td>
+        </tr>
+
+        <tr *ngIf="paginatedRefunds.length === 0">
+          <td colspan="9" class="empty">No refund requests found for the selected filter</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- ================= PAGINATION ================= -->
+    <div class="pagination">
+      <button class="page-btn" (click)="prevPage()" [disabled]="currentPage === 1">
+        ← Previous
+      </button>
+
+      <span class="page-info">
+        Page <strong>{{ currentPage }}</strong> of <strong>{{ totalPages }}</strong>
+      </span>
+
+      <button class="page-btn" (click)="nextPage()" [disabled]="currentPage === totalPages">
+        Next →
+      </button>
+    </div>
+  </section>
+</section>

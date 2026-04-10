@@ -1,0 +1,103 @@
+<section class="fees">
+  <!-- EMPTY STATE -->
+  <div class="empty" *ngIf="!fees">Fees are not configured for this student yet.</div>
+
+  <!-- CONTENT -->
+  <div *ngIf="fees">
+    <!-- FEE CONFIGURATION -->
+    <div class="card">
+      <h4>Fee Configuration</h4>
+
+      <div class="grid">
+        <div class="field">
+          <label>Fee Plan</label>
+          <span>{{ fees.feePlan }}</span>
+        </div>
+
+        <div class="field">
+          <label>Fee Category</label>
+          <span>{{ fees.feeCategory || '-' }}</span>
+        </div>
+
+        <div class="field">
+          <label>Academic Year</label>
+          <span>{{ fees.academicYear }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONCESSION -->
+    <div class="card">
+      <h4>Concession / Scholarship</h4>
+
+      <div class="grid">
+        <div class="field">
+          <label>Type</label>
+          <span>{{ fees.concessionType || 'None' }}</span>
+        </div>
+
+        <div class="field">
+          <label>Value</label>
+          <span>{{ getConcessionValue() }}</span>
+        </div>
+
+        <div class="field">
+          <label>Approved By</label>
+          <span>{{ fees.approvedBy || '-' }}</span>
+        </div>
+
+        <div class="field full">
+          <label>Reason</label>
+          <span>{{ fees.concessionReason || '-' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUMMARY -->
+    <div class="card highlight">
+      <h4>Fee Summary</h4>
+
+      <div class="summary">
+        <div class="stat">
+          <label>Total Fee</label>
+          <strong>{{ formatAmount(fees.totalFee) }}</strong>
+        </div>
+
+        <div class="stat">
+          <label>Paid</label>
+          <strong class="paid">{{ formatAmount(fees.paidAmount) }}</strong>
+        </div>
+
+        <div class="stat">
+          <label>Due</label>
+          <strong class="due">{{ formatAmount(fees.dueAmount) }}</strong>
+        </div>
+
+        <div class="stat">
+          <label>Last Payment</label>
+          <strong>{{ getLastPaymentDate() }}</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESPONSIBILITY -->
+    <div class="card">
+      <h4>Fee Responsibility</h4>
+
+      <div class="field">
+        <label>Fee Responsible Guardian</label>
+        <span>
+          {{ fees.feeResponsibleGuardian?.name || '-' }}
+          <span class="muted" *ngIf="fees.feeResponsibleGuardian?.mobile">
+            ({{ fees.feeResponsibleGuardian?.mobile }})
+          </span>
+        </span>
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <div class="actions">
+      <a class="btn primary" routerLink="/finance"> Go to Finance Module </a>
+    </div>
+  </div>
+</section>

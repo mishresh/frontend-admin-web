@@ -1,0 +1,6 @@
+export const STATUTORY_RATES = {
+  PF_EMPLOYEE_PCT: 12,
+  ESI_EMPLOYEE_PCT: 0.75,
+  PF_WAGE_LIMIT: 15000,
+};
+

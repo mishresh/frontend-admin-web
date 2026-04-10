@@ -1,0 +1,54 @@
+<section class="guardians">
+  <!-- EMPTY STATE -->
+  <div class="empty" *ngIf="!student.guardians?.length">No guardians linked for this student.</div>
+
+  <!-- GUARDIAN LIST -->
+  <div class="grid" *ngIf="student.guardians?.length">
+    <div class="guardian-card" *ngFor="let g of student.guardians" [class.primary]="g.isPrimary">
+      <!-- HEADER -->
+      <div class="header">
+        <div class="identity">
+          <div class="avatar">{{ g.name[0] }}</div>
+          <div>
+            <div class="name">{{ g.name }}</div>
+            <div class="relation">{{ g.relation || 'Guardian' }}</div>
+          </div>
+        </div>
+
+        <span class="badge" *ngIf="g.isPrimary">Primary</span>
+      </div>
+
+      <!-- DETAILS -->
+      <div class="details">
+        <div class="field">
+          <label>Mobile</label>
+          <span>{{ g.mobile || '-' }}</span>
+        </div>
+
+        <div class="field">
+          <label>Email</label>
+          <span>{{ g.email || '-' }}</span>
+        </div>
+
+        <div class="field">
+          <label>Occupation</label>
+          <span>{{ g.occupation || '-' }}</span>
+        </div>
+
+        <div class="field">
+          <label>Annual Income</label>
+          <span>{{ g.annualIncome ? '₹ ' + g.annualIncome : '-' }}</span>
+        </div>
+      </div>
+
+      <!-- ROLES -->
+      <div class="roles">
+        <span class="tag" *ngIf="g.isPrimary">Primary</span>
+        <span class="tag warn" *ngIf="g.emergencyContact">Emergency</span>
+        <span class="tag" *ngIf="g.pickupAllowed">Pickup</span>
+        <span class="tag" *ngIf="g.feeResponsible">Fee</span>
+        <span class="tag" *ngIf="g.academicContact">Academic</span>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,89 @@
+<section class="page">
+  <!-- PAGE HEADER -->
+  <header class="page-header">
+    <div>
+      <h2>Guardians</h2>
+      <p class="muted">Master directory of parents, guardians & emergency contacts</p>
+    </div>
+  </header>
+
+  <!-- FILTER BAR -->
+  <div class="filter-bar">
+    <!-- LEFT: SEARCH -->
+    <div class="filter-left">
+      <input
+        class="search-input"
+        placeholder="Search guardian by name or mobile"
+        (input)="search($any($event.target).value)"
+      />
+    </div>
+
+    <!-- RIGHT: FILTERS -->
+    <div class="filter-right">
+      <div class="select-group">
+        <label>Class</label>
+        <select (change)="setClass($any($event.target).value)">
+          <option value="">All</option>
+          <option>I</option>
+          <option>II</option>
+          <option>III</option>
+          <option>IV</option>
+          <option>V</option>
+        </select>
+      </div>
+
+      <div class="select-group">
+        <label>Section</label>
+        <select (change)="setSection($any($event.target).value)">
+          <option value="">All</option>
+          <option>A</option>
+          <option>B</option>
+          <option>C</option>
+        </select>
+      </div>
+
+      <div class="toggle-group">
+        <label class="toggle">
+          <input type="checkbox" (change)="toggleEmergency($any($event.target).checked)" />
+          <span>Emergency</span>
+        </label>
+
+        <label class="toggle">
+          <input type="checkbox" (change)="toggleFee($any($event.target).checked)" />
+          <span>Fee Responsible</span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- GUARDIAN CARDS -->
+  <div class="guardian-grid">
+    <a
+      *ngFor="let g of view$ | async"
+      class="guardian-card"
+      [routerLink]="['/sis/guardians', g.id]"
+    >
+      <div class="avatar">{{ initials(g.name) }}</div>
+
+      <div class="info">
+        <div class="top">
+          <strong>{{ g.name }}</strong>
+          <span class="muted">{{ g.mobile }}</span>
+        </div>
+
+        <div class="meta">
+          <span class="pill">{{ g.students.length }} Students</span>
+          <span class="pill warn" *ngIf="g.hasEmergency">Emergency</span>
+          <span class="pill success" *ngIf="g.hasPickup">Pickup</span>
+          <span class="pill success" *ngIf="g.hasFee">Fee</span>
+        </div>
+
+        <div class="students" *ngIf="g.students.length <= 3">
+          <span *ngFor="let s of g.students"> {{ s.studentName }} ({{ s.classSection }}) </span>
+        </div>
+      </div>
+
+      <span class="arrow">→</span>
+    </a>
+  </div>
+</section>

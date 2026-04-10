@@ -1,0 +1,74 @@
+.kpi-card {
+  border-radius: 18px;
+  padding: 18px 20px;
+  min-height: 120px;
+  position: relative;
+  background: linear-gradient(135deg, #e8f5ff, #f3fbff);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.06);
+  transition: all 0.25s ease;
+}
+
+.kpi-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 35px rgba(0, 0, 0, 0.1);
+}
+
+/* Header */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.icon {
+  font-size: 22px;
+  opacity: 0.85;
+}
+
+/* Value */
+.value {
+  margin-top: 12px;
+  font-size: 32px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+/* Footer */
+.footer {
+  margin-top: 8px;
+  display: flex;
+  gap: 6px;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.delta {
+  font-weight: 600;
+}
+
+.delta.positive {
+  color: #16a34a;
+}
+
+/* Variants */
+.students {
+  background: linear-gradient(135deg, #e8f5ff, #f3fbff);
+}
+
+.staff {
+  background: linear-gradient(135deg, #ecfff3, #f6fffa);
+}
+
+.attendance {
+  background: linear-gradient(135deg, #fff4e5, #fff9f1);
+}
+
+.revenue {
+  background: linear-gradient(135deg, #f1e9ff, #faf6ff);
+}

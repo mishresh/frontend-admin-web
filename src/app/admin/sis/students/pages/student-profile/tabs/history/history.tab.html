@@ -1,0 +1,40 @@
+<section class="history">
+
+  <!-- EMPTY STATE -->
+  <div class="empty" *ngIf="!student.history?.length">
+    No activity history available for this student.
+  </div>
+
+  <!-- TIMELINE -->
+  <div class="timeline" *ngIf="student.history?.length">
+
+    <div
+      class="event"
+      *ngFor="let e of student.history; trackBy: trackById"
+    >
+      <!-- LEFT -->
+      <div class="icon">
+        {{ icon(e.category) }}
+      </div>
+
+      <!-- RIGHT -->
+      <div class="content">
+        <div class="header">
+          <strong>{{ e.action }}</strong>
+          <span class="category">{{ e.category }}</span>
+        </div>
+
+        <div class="desc">
+          {{ e.description }}
+        </div>
+
+        <div class="meta">
+          {{ e.performedBy }} •
+          {{ e.performedAt | date:'dd MMM yyyy, hh:mm a' }}
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</section>

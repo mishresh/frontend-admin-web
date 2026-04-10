@@ -1,0 +1,174 @@
+.finance-page {
+  padding: 24px;
+}
+
+/* HEADER */
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 22px;
+
+  h1 {
+    margin: 0;
+    font-size: 22px;
+  }
+
+  .muted {
+    font-size: 13px;
+    color: #6b7280;
+    max-width: 520px;
+  }
+}
+
+/* FILTERS */
+.filters {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 18px;
+
+  .field {
+    display: flex;
+    flex-direction: column;
+
+    label {
+      font-size: 12px;
+      color: #374151;
+      margin-bottom: 4px;
+    }
+
+    select {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      min-width: 160px;
+      background: #fff;
+    }
+  }
+}
+
+/* TABLE */
+.finance-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  border-radius: 14px;
+  overflow: hidden;
+
+  th,
+  td {
+    padding: 14px;
+    border-bottom: 1px solid #e5e7eb;
+    vertical-align: middle;
+  }
+
+  th {
+    background: #f9fafb;
+    font-size: 13px;
+    color: #374151;
+    text-align: left;
+  }
+
+  .name {
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .amount {
+    font-weight: 600;
+  }
+
+  .actions {
+    white-space: nowrap;
+  }
+
+  .empty {
+    text-align: center;
+    color: #9ca3af;
+    padding: 20px;
+  }
+}
+
+/* TAGS */
+.pill {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #eef2ff;
+  color: #3730a3;
+  font-size: 12px;
+  margin-right: 6px;
+  margin-bottom: 4px;
+}
+
+/* STATUS */
+.status {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+
+  &.active {
+    background: #dcfce7;
+    color: #166534;
+  }
+
+  &.draft {
+    background: #e0f2fe;
+    color: #075985;
+  }
+
+  &.archived {
+    background: #f3f4f6;
+    color: #6b7280;
+  }
+}
+
+/* BADGES */
+.badge.used {
+  background: #fef3c7;
+  color: #92400e;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  margin-left: 6px;
+}
+
+/* LOCK ICON */
+.lock {
+  font-size: 14px;
+}
+
+/* BUTTONS */
+.btn.primary {
+  background: #2563eb;
+  color: #fff;
+  border-radius: 10px;
+  padding: 10px 16px;
+  border: none;
+  cursor: pointer;
+}
+
+.link {
+  background: none;
+  border: none;
+  color: #2563eb;
+  cursor: pointer;
+  margin-right: 8px;
+  font-size: 13px;
+
+  &.primary {
+    font-weight: 600;
+  }
+
+  &.danger {
+    color: #dc2626;
+  }
+
+  &:disabled {
+    color: #9ca3af;
+    cursor: not-allowed;
+  }
+}

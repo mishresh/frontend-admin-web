@@ -1,0 +1,120 @@
+<section class="finance-page">
+  <!-- HEADER -->
+  <header class="page-header">
+    <div>
+      <h1>Reports</h1>
+      <p class="muted">Read-only financial reports for audit & analysis</p>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- LEFT: REPORT LIST -->
+    <aside class="report-list">
+      <h3>Available Reports</h3>
+
+      <button
+        *ngFor="let r of reports"
+        class="report-item"
+        [class.active]="r === selectedReport"
+        (click)="selectReport(r)"
+      >
+        <div class="title">{{ r.name }}</div>
+        <div class="desc">{{ r.description }}</div>
+      </button>
+    </aside>
+
+    <!-- RIGHT: REPORT PANEL -->
+    <section class="report-panel" *ngIf="selectedReport">
+      <div class="panel-header">
+        <h3>{{ selectedReport.name }}</h3>
+        <span class="badge">Read-Only</span>
+      </div>
+
+      <!-- FILTERS -->
+      <div class="filters">
+        <div class="field" *ngIf="hasFilter('ACADEMIC_YEAR')">
+          <label>Academic Year</label>
+          <select [(ngModel)]="selectedAcademicYear">
+            <option value="">Select</option>
+            <option *ngFor="let y of academicYears" [value]="y">
+              {{ y }}
+            </option>
+          </select>
+        </div>
+
+        <div class="field" *ngIf="hasFilter('DATE_RANGE')">
+          <label>From</label>
+          <input type="date" [(ngModel)]="fromDate" />
+        </div>
+
+        <div class="field" *ngIf="hasFilter('DATE_RANGE')">
+          <label>To</label>
+          <input type="date" [(ngModel)]="toDate" />
+        </div>
+
+        <div class="field" *ngIf="hasFilter('CLASS')">
+          <label>Class</label>
+          <select [(ngModel)]="selectedClass">
+            <option value="">All</option>
+            <option *ngFor="let c of classes" [value]="c">Class {{ c }}</option>
+          </select>
+        </div>
+
+        <div class="field" *ngIf="hasFilter('STATUS')">
+          <label>Status</label>
+          <select [(ngModel)]="selectedStatus">
+            <option value="">All</option>
+            <option *ngFor="let s of statuses" [value]="s">
+              {{ s }}
+            </option>
+          </select>
+        </div>
+
+        <div class="field actions">
+          <button class="btn primary" (click)="generate()">Generate Report</button>
+        </div>
+      </div>
+
+      <!-- EXPORT -->
+      <div class="export-bar" *ngIf="previewRows.length">
+        <button
+          class="btn ghost"
+          *ngFor="let f of selectedReport.exportFormats"
+          (click)="export(f)"
+        >
+          Export {{ f }}
+        </button>
+      </div>
+
+      <!-- PREVIEW TABLE -->
+      <table class="finance-table" *ngIf="previewRows.length">
+        <thead>
+          <tr>
+            <th *ngFor="let col of previewColumns">
+              {{ col }}
+            </th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let row of previewRows">
+            <td *ngFor="let col of previewColumns">
+              {{ row[col] }}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- META -->
+      <div class="report-meta" *ngIf="previewRows.length">
+        <span><strong>Generated:</strong> {{ today | date: 'medium' }}</span>
+        <span><strong>User:</strong> Finance Manager</span>
+      </div>
+
+      <!-- EMPTY -->
+      <div class="empty" *ngIf="!previewRows.length">
+        Select filters and click <strong>Generate Report</strong>.
+      </div>
+    </section>
+  </div>
+</section>

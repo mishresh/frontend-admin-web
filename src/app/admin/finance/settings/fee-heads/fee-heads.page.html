@@ -1,0 +1,85 @@
+<section class="finance-page">
+  <header class="page-header">
+    <h1>Fee Heads</h1>
+    <p class="muted">
+      Manage different types of fees used across fee structures.
+    </p>
+
+    <button class="btn primary" (click)="openAdd()">+ Add Fee Head</button>
+  </header>
+
+  <!-- TABLE -->
+  <table class="finance-table">
+    <thead>
+      <tr>
+        <th>Code</th>
+        <th>Name</th>
+        <th>Default Amount (₹)</th>
+        <th>Status</th>
+        <th class="actions">Actions</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <tr *ngFor="let head of feeHeads">
+        <td class="mono">{{ head.code }}</td>
+        <td>{{ head.name }}</td>
+        <td>{{ head.defaultAmount | number }}</td>
+        <td>
+          <span
+            class="status"
+            [class.active]="head.active"
+            [class.inactive]="!head.active"
+          >
+            {{ head.active ? 'Active' : 'Inactive' }}
+          </span>
+        </td>
+        <td class="actions">
+          <button class="link" (click)="openEdit(head)">Edit</button>
+          <button class="link danger" (click)="toggleStatus(head)">
+            {{ head.active ? 'Disable' : 'Enable' }}
+          </button>
+        </td>
+      </tr>
+
+      <tr *ngIf="feeHeads.length === 0">
+        <td colspan="5" class="empty">No fee heads configured</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- MODAL -->
+<div class="overlay" *ngIf="showModal">
+  <div class="modal">
+    <h2>{{ editMode ? 'Edit Fee Head' : 'Add Fee Head' }}</h2>
+
+    <form [formGroup]="form">
+      <div class="field">
+        <label>Code</label>
+        <input type="text" formControlName="code" placeholder="TUI" />
+      </div>
+
+      <div class="field">
+        <label>Name</label>
+        <input type="text" formControlName="name" placeholder="Tuition Fee" />
+      </div>
+
+      <div class="field">
+        <label>Default Amount</label>
+        <input type="number" formControlName="defaultAmount" />
+      </div>
+    </form>
+
+    <footer class="modal-actions">
+      <button class="btn ghost" (click)="closeModal()">Cancel</button>
+      <button
+        class="btn primary"
+        [disabled]="form.invalid"
+        (click)="save()"
+      >
+        Save
+      </button>
+    </footer>
+  </div>
+</div>

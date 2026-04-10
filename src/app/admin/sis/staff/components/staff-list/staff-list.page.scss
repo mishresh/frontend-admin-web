@@ -1,0 +1,191 @@
+.staff-page {
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+/* HEADER */
+.staff-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.title h1 {
+  margin: 0;
+  font-size: 1.3rem;
+}
+
+.muted {
+  color: #64748b;
+  font-size: 0.85rem;
+}
+
+/* CONTROLS */
+.controls {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.controls input,
+.controls select {
+  padding: 0.55rem 0.7rem;
+  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+}
+
+/* BUTTONS */
+.btn {
+  padding: 0.55rem 0.9rem;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn.primary {
+  background: #4f46e5;
+  color: #fff;
+}
+
+.btn.outline {
+  background: #fff;
+  border: 1px solid #c7c7d9;
+}
+
+/* TABLE */
+.table-shell {
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(2, 6, 23, 0.06);
+  overflow: hidden;
+}
+
+.staff-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th {
+  text-align: left;
+  padding: 0.85rem 1rem;
+  font-size: 0.7rem;
+  color: #64748b;
+  background: #f9fafb;
+}
+
+td {
+  padding: 1rem;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+tr {
+  cursor: pointer;
+}
+
+tr:hover {
+  background: #f8fafc;
+}
+
+/* STAFF CELL */
+.staff-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #eef2ff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  color: #4f46e5;
+}
+
+.name {
+  font-weight: 700;
+}
+
+.sub {
+  font-size: 0.75rem;
+  color: #6b7280;
+}
+
+/* ROLE */
+.role-pill {
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  background: #eef2ff;
+  color: #4338ca;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+/* CLASS CHIP */
+.chip {
+  display: inline-block;
+  margin-right: 6px;
+  margin-top: 4px;
+  background: #f1f5f9;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+}
+
+.more {
+  font-size: 0.75rem;
+}
+
+.link {
+  color: #4f46e5;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* SORT */
+.sort {
+  font-size: 0.65rem;
+  margin-left: 4px;
+}
+
+/* STATUS */
+.status-pill {
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.status-pill.active {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+/* PAGINATION */
+.pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.pager {
+  display: flex;
+  gap: 6px;
+}
+
+.pager button {
+  padding: 0.35rem 0.6rem;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  background: #fff;
+}
+
+.pager button.active {
+  background: #4f46e5;
+  color: #fff;
+}

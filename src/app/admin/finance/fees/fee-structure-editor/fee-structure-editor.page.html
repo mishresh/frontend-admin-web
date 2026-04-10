@@ -1,0 +1,710 @@
+<section class="finance-page fee-structure-editor" [formGroup]="form">
+  <!-- =====================================================
+       PAGE HEADER
+       Context + status of fee structure
+       ===================================================== -->
+  <header class="page-header">
+    <div class="title">
+      <h1>{{ editMode ? 'Fee Structure' : 'Create Fee Structure' }}</h1>
+      <p class="muted">
+        {{
+          isLocked
+            ? 'This fee structure is active and locked for financial audit integrity.'
+            : 'Configure fee rules used to generate student fee demands.'
+        }}
+      </p>
+    </div>
+
+    <div class="header-right">
+      <span
+        class="status-chip"
+        [class.active]="currentStatus === 'ACTIVE'"
+        [class.draft]="currentStatus === 'DRAFT'"
+      >
+        {{ currentStatus }}
+      </span>
+    </div>
+  </header>
+
+  <!-- =====================================================
+       LOCK WARNING (AUDIT SAFETY)
+       ===================================================== -->
+  <div class="lock-banner" *ngIf="isLocked">
+    <strong>Editing Disabled</strong>
+    <p>
+      This fee structure is already used in issued fee demands. To modify, please clone this
+      structure and publish a new version.
+    </p>
+  </div>
+
+  <!-- =====================================================
+       BASIC INFORMATION
+       ===================================================== -->
+  <section class="card basic-info-card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Fee Structure Identity</h2>
+        <p class="card-hint">
+          Uniquely identifies this fee policy across invoices, receipts, reports, and audits.
+        </p>
+      </div>
+    </div>
+
+    <div class="basic-info-intro">
+      <strong>What is a Fee Structure?</strong>
+      <p>
+        A fee structure defines <em>how much</em> and <em>how</em> fees are charged for a specific
+        academic year.
+      </p>
+    </div>
+
+    <div class="basic-info-grid">
+      <div class="field enhanced">
+        <label>Fee Structure Name</label>
+        <input formControlName="name" placeholder="e.g. Class 1 – Annual Fees (2025–26)" />
+        <small>Appears in admin screens and reports.</small>
+      </div>
+
+      <div class="field enhanced">
+        <label>Academic Year</label>
+        <select formControlName="academicYear">
+          <option value="">Select Academic Year</option>
+          <option *ngFor="let y of academicYears" [value]="y">{{ y }}</option>
+        </select>
+        <small>Fee demands are generated only for this year.</small>
+      </div>
+    </div>
+
+    <div class="basic-info-examples">
+      <h4>Common Naming Examples</h4>
+      <ul>
+        <li>Class 1 – Annual Fees (2025–26)</li>
+        <li>Class 6–8 · Term-wise Fees</li>
+        <li>Senior Secondary · Monthly Fees</li>
+      </ul>
+    </div>
+
+    <div class="basic-info-note">
+      ⚠️ Once published and used, name and academic year cannot be changed.
+    </div>
+  </section>
+
+  <!-- =====================================================
+       APPLICABLE CLASSES
+       ===================================================== -->
+  <section class="card applicable-classes-card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Applicable Classes</h2>
+        <p class="card-hint">
+          Fee demands will be generated only for students of selected classes.
+        </p>
+      </div>
+    </div>
+
+    <div class="class-info">
+      <strong>Why this matters</strong>
+      <p>
+        Incorrect selection may generate invalid fee demands. Changes are restricted after
+        publishing.
+      </p>
+    </div>
+
+    <div class="class-actions">
+      <span class="label">Quick actions</span>
+      <button class="chip-action" (click)="selectAllClasses()" [disabled]="isLocked">
+        Select All
+      </button>
+      <button class="chip-action danger" (click)="clearAllClasses()" [disabled]="isLocked">
+        Clear Selection
+      </button>
+    </div>
+
+    <div class="class-groups">
+      <!-- PRIMARY -->
+      <div class="class-group">
+        <h4>Primary</h4>
+        <p>Foundation classes</p>
+        <div class="class-grid">
+          <label class="class-tile" *ngFor="let c of classes | slice: 0 : 5">
+            <input
+              type="checkbox"
+              [checked]="form.value.applicableClasses.includes(c)"
+              (change)="onClassToggle(c, $any($event.target).checked)"
+              [disabled]="isLocked"
+            />
+            <span>Class {{ c }}</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- MIDDLE -->
+      <div class="class-group">
+        <h4>Middle</h4>
+        <p>Upper primary</p>
+        <div class="class-grid">
+          <label class="class-tile" *ngFor="let c of classes | slice: 5 : 8">
+            <input
+              type="checkbox"
+              [checked]="form.value.applicableClasses.includes(c)"
+              (change)="onClassToggle(c, $any($event.target).checked)"
+              [disabled]="isLocked"
+            />
+            <span>Class {{ c }}</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- SENIOR -->
+      <div class="class-group">
+        <h4>Senior</h4>
+        <p>Board classes</p>
+        <div class="class-grid">
+          <label class="class-tile" *ngFor="let c of classes | slice: 8">
+            <input
+              type="checkbox"
+              [checked]="form.value.applicableClasses.includes(c)"
+              (change)="onClassToggle(c, $any($event.target).checked)"
+              [disabled]="isLocked"
+            />
+            <span>Class {{ c }}</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="class-summary">
+      <h4>Selection Summary</h4>
+      <p *ngIf="form.value.applicableClasses.length === 0" class="empty">No classes selected.</p>
+      <p *ngIf="form.value.applicableClasses.length > 0">
+        Fee demands for <strong>{{ form.value.applicableClasses.length }}</strong> classes:
+        <span class="class-list">{{ form.value.applicableClasses.join(', ') }}</span>
+      </p>
+    </div>
+
+    <div class="class-warning">
+      ⚠️ Changing classes after fee demand generation may require a new structure.
+    </div>
+  </section>
+
+  <!-- ================= FEE COMPONENTS ================= -->
+  <section class="card fee-components-card">
+    <!-- HEADER -->
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Fee Components</h2>
+        <p class="card-hint">
+          Fee components define <strong>what the school is charging</strong>. Each component becomes
+          a line item on invoices, receipts, and reports.
+        </p>
+      </div>
+
+      <button class="btn primary-outline" (click)="addComponent()" [disabled]="isLocked">
+        + Add Fee Component
+      </button>
+    </div>
+
+    <!-- INFO STRIP -->
+    <div class="component-info">
+      <strong>How fee components work</strong>
+      <ul>
+        <li>
+          <strong>Mandatory components</strong> are always included in fee demand (e.g. Tuition
+          Fee).
+        </li>
+        <li>
+          <strong>Optional components</strong> apply only to eligible students (e.g. Transport,
+          Hostel).
+        </li>
+        <li>Installments (if enabled) are calculated from the sum of all active components.</li>
+      </ul>
+    </div>
+
+    <!-- COLUMN LABELS -->
+    <div class="component-header">
+      <span>Code</span>
+      <span>Component Name</span>
+      <span class="right">Annual Amount (₹)</span>
+      <span class="center">Type</span>
+      <span></span>
+    </div>
+
+    <!-- COMPONENT LIST -->
+    <div formArrayName="components" class="component-list">
+      <div
+        class="component-card"
+        *ngFor="let c of components.controls; let i = index"
+        [formGroupName]="i"
+      >
+        <!-- LEFT STRIP -->
+        <div
+          class="component-strip"
+          [class.mandatory]="c.value.mandatory"
+          [class.optional]="!c.value.mandatory"
+        >
+          {{ c.value.mandatory ? 'MANDATORY' : 'OPTIONAL' }}
+        </div>
+
+        <!-- FIELDS -->
+        <div class="component-fields">
+          <input
+            formControlName="code"
+            placeholder="TUI"
+            title="Short internal code (used in reports)"
+          />
+
+          <input
+            formControlName="name"
+            placeholder="Tuition Fee"
+            title="Displayed to guardians on invoices & receipts"
+          />
+
+          <input type="number" class="amount" formControlName="amount" placeholder="0" />
+
+          <label class="mandatory-toggle">
+            <input type="checkbox" formControlName="mandatory" />
+            <span>
+              {{ c.value.mandatory ? 'Mandatory for all students' : 'Optional / Conditional' }}
+            </span>
+          </label>
+        </div>
+
+        <!-- ACTION -->
+        <button
+          class="icon-btn danger"
+          title="Remove component"
+          (click)="removeComponent(i)"
+          [disabled]="isLocked || components.length <= 1"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- EMPTY STATE -->
+      <div class="empty-components" *ngIf="components.length === 0">
+        <p>No fee components defined yet.</p>
+        <button class="btn secondary" (click)="addComponent()">+ Add First Fee Component</button>
+      </div>
+    </div>
+
+    <!-- EXAMPLES -->
+    <div class="component-examples">
+      <h4>Common examples used in Indian schools</h4>
+
+      <div class="example-grid">
+        <div class="example-card mandatory">
+          <h5>Tuition Fee</h5>
+          <p>Core academic fee, charged to every student.</p>
+          <span>Mandatory</span>
+        </div>
+
+        <div class="example-card mandatory">
+          <h5>Admission Fee</h5>
+          <p>One-time charge during new admission.</p>
+          <span>Mandatory</span>
+        </div>
+
+        <div class="example-card optional">
+          <h5>Transport Fee</h5>
+          <p>Applied only to students using school transport.</p>
+          <span>Optional</span>
+        </div>
+
+        <div class="example-card optional">
+          <h5>Activity / Hostel</h5>
+          <p>Charged based on enrollment or facility usage.</p>
+          <span>Optional</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= INSTALLMENT PLAN ================= -->
+  <section class="card installment-card">
+    <!-- HEADER -->
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Installment Plan</h2>
+        <p class="card-hint">
+          Split the total fee into multiple payments so guardians can pay in parts instead of one
+          lump sum.
+        </p>
+      </div>
+
+      <label class="switch premium">
+        <input
+          type="checkbox"
+          formControlName="installmentsEnabled"
+          (change)="toggleInstallments()"
+          [disabled]="isLocked"
+        />
+        <span>Enable Installments</span>
+      </label>
+    </div>
+
+    <!-- INFO STRIP -->
+    <div class="installment-info" *ngIf="!form.value.installmentsEnabled">
+      <strong>When should you use installments?</strong>
+      <p>
+        Use installments if your school allows parents to pay fees
+        <em>term-wise</em>, <em>quarterly</em>, or <em>monthly</em>. If disabled, the full fee will
+        be due in a single payment.
+      </p>
+    </div>
+
+    <!-- ENABLED CONTENT -->
+    <div *ngIf="form.value.installmentsEnabled">
+      <!-- QUICK SETUP -->
+      <div class="quick-split">
+        <span class="label">Quick Setup</span>
+
+        <button class="chip-action" (click)="autoSplitInstallments('TERM')" [disabled]="isLocked">
+          Term-wise (3–4 parts)
+        </button>
+
+        <button
+          class="chip-action"
+          (click)="autoSplitInstallments('MONTHLY')"
+          [disabled]="isLocked"
+        >
+          Monthly (10–12 parts)
+        </button>
+      </div>
+
+      <!-- INSTALLMENT LIST -->
+      <div formArrayName="installments" class="installment-list">
+        <div
+          class="installment-card-row"
+          *ngFor="let inst of installments.controls; let i = index"
+          [formGroupName]="i"
+        >
+          <div class="installment-index">
+            {{ i + 1 }}
+          </div>
+
+          <div class="installment-fields">
+            <input placeholder="Label (e.g. Term 1 / April Fee)" formControlName="label" />
+
+            <input type="date" formControlName="dueDate" />
+
+            <input type="number" placeholder="Amount" formControlName="amount" />
+          </div>
+
+          <button class="icon-btn danger" title="Remove installment" (click)="removeInstallment(i)">
+            ✕
+          </button>
+        </div>
+
+        <!-- EMPTY STATE -->
+        <div class="empty-installments" *ngIf="installments.length === 0">
+          <p>No installments defined yet.</p>
+          <button class="btn secondary" (click)="addInstallment()">+ Add First Installment</button>
+        </div>
+      </div>
+
+      <!-- ADD BUTTON -->
+      <button class="btn ghost add-installment" (click)="addInstallment()">
+        + Add Another Installment
+      </button>
+
+      <!-- SUMMARY -->
+      <div class="installment-summary">
+        <p>
+          💡 <strong>Tip:</strong> Ensure the sum of all installments equals the total fee. Each
+          installment will generate a separate due entry for guardians.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= LATE FEE PENALTY ================= -->
+  <section class="card late-fee-card">
+    <!-- HEADER -->
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Late Fee Penalty</h2>
+        <p class="card-hint">
+          Automatically apply an additional charge when fees are paid after the due date.
+        </p>
+      </div>
+
+      <label class="switch premium danger">
+        <input type="checkbox" formControlName="lateFeeEnabled" [disabled]="isLocked" />
+        <span>Enable Penalty</span>
+      </label>
+    </div>
+
+    <!-- INFO WHEN DISABLED -->
+    <div class="late-fee-info" *ngIf="!form.value.lateFeeEnabled">
+      <strong>When should you enable late fee?</strong>
+      <p>
+        Enable late fee if your school charges a penalty for delayed payments. This encourages
+        timely fee collection and reduces follow-ups with guardians.
+      </p>
+    </div>
+
+    <!-- ENABLED CONFIG -->
+    <div *ngIf="form.value.lateFeeEnabled" formGroupName="lateFee" class="late-fee-config">
+      <!-- POLICY SETUP -->
+      <div class="policy-grid">
+        <div class="field">
+          <label>Grace Period (Days)</label>
+          <input type="number" formControlName="graceDays" placeholder="e.g. 5" />
+          <small> Number of days after due date before penalty starts. </small>
+        </div>
+
+        <div class="field">
+          <label>Penalty Type</label>
+          <select formControlName="penaltyType">
+            <option value="FIXED">Fixed Amount (₹)</option>
+            <option value="PERCENTAGE">Percentage (%)</option>
+          </select>
+          <small> Choose whether the penalty is a flat amount or a percentage of fee. </small>
+        </div>
+
+        <div class="field">
+          <label>Penalty Value</label>
+          <input type="number" formControlName="penaltyValue" placeholder="e.g. 100 or 2" />
+          <small> Enter amount in ₹ or percentage based on selected type. </small>
+        </div>
+      </div>
+
+      <!-- EXAMPLE PREVIEW -->
+      <div class="late-fee-example">
+        <h4>Example</h4>
+        <ul>
+          <li>Fee Due Date: <strong>10 June</strong></li>
+          <li>
+            Grace Period: <strong>{{ form.value.lateFee?.graceDays || 0 }} days</strong>
+          </li>
+          <li>
+            Penalty applies from:
+            <strong>
+              {{
+                form.value.lateFee?.graceDays
+                  ? 'Day ' + (form.value.lateFee.graceDays + 1)
+                  : 'Next day'
+              }}
+            </strong>
+          </li>
+          <li>
+            Penalty charged:
+            <strong>
+              {{
+                form.value.lateFee?.penaltyType === 'PERCENTAGE'
+                  ? (form.value.lateFee?.penaltyValue || 0) + '% of due amount'
+                  : '₹ ' + (form.value.lateFee?.penaltyValue || 0)
+              }}
+            </strong>
+          </li>
+        </ul>
+      </div>
+
+      <!-- WARNING NOTE -->
+      <div class="late-fee-warning">
+        ⚠️ Late fee is applied per unpaid installment or fee demand. Once applied, it becomes part
+        of the payable amount.
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CONCESSIONS & DISCOUNTS ================= -->
+  <section class="card concession-card" formGroupName="concessions">
+    <!-- HEADER -->
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Concessions & Discounts</h2>
+        <p class="card-hint">
+          Policy-based fee reductions automatically applied during fee demand generation. No manual
+          approval is required at payment time.
+        </p>
+      </div>
+    </div>
+
+    <!-- INFO STRIP -->
+    <div class="concession-info">
+      <strong>How concessions work</strong>
+      <p>
+        Concessions are calculated <em>before</em> invoices are generated. They reduce the payable
+        fee amount and are visible to guardians on invoices and receipts.
+      </p>
+    </div>
+
+    <!-- CONCESSION RULES -->
+    <div class="concession-grid">
+      <!-- SIBLING -->
+      <div class="concession-rule">
+        <div class="rule-header">
+          <h4>Sibling Discount</h4>
+          <span class="rule-tag">Common</span>
+        </div>
+
+        <p class="rule-desc">
+          Applied when a guardian has more than one active student enrolled in the school.
+        </p>
+
+        <div class="rule-input">
+          <input type="number" formControlName="siblingDiscount" placeholder="e.g. 10" />
+          <span class="suffix">%</span>
+        </div>
+
+        <small class="rule-example">
+          Example: If total fee is ₹50,000 and sibling discount is 10%, final payable fee becomes
+          ₹45,000.
+        </small>
+      </div>
+
+      <!-- STAFF -->
+      <div class="concession-rule">
+        <div class="rule-header">
+          <h4>Staff Child Discount</h4>
+          <span class="rule-tag secondary">Staff</span>
+        </div>
+
+        <p class="rule-desc">
+          Applied for students whose parent or guardian is an active school staff member.
+        </p>
+
+        <div class="rule-input">
+          <input type="number" formControlName="staffChildDiscount" placeholder="e.g. 25" />
+          <span class="suffix">%</span>
+        </div>
+
+        <small class="rule-example">
+          Example: Staff child with 25% discount on ₹40,000 fee pays ₹30,000.
+        </small>
+      </div>
+    </div>
+
+    <!-- POLICY NOTES -->
+    <div class="concession-notes">
+      <ul>
+        <li>
+          Only one concession is applied per student unless explicitly allowed by school policy.
+        </li>
+        <li>Concessions do not apply to late fees, fines, or penalties.</li>
+        <li>Once a fee demand is generated, concession values cannot be changed.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================= FEE IMPACT SUMMARY ================= -->
+  <section class="card impact-summary-card">
+    <!-- HEADER -->
+    <div class="impact-header">
+      <div>
+        <h2 class="card-title">Fee Impact Summary</h2>
+        <p class="card-hint">
+          This section shows how the configured fee structure will impact students and guardians
+          once fee demands are generated.
+        </p>
+      </div>
+
+      <span class="impact-badge"> Live Preview </span>
+    </div>
+
+    <!-- PRIMARY TOTAL -->
+    <div class="impact-total">
+      <span>Total Annual Fee (Per Student)</span>
+      <strong>₹ {{ totalFee | number }}</strong>
+      <small>Calculated from all active fee components</small>
+    </div>
+
+    <!-- BREAKDOWN -->
+    <div class="impact-breakdown">
+      <div class="impact-box one-time">
+        <h4>One-time Charges</h4>
+        <p class="amount">₹ {{ admissionFee | number }}</p>
+        <span class="hint"> Charged once during admission or first demand </span>
+      </div>
+
+      <div class="impact-box recurring">
+        <h4>Recurring Charges</h4>
+        <p class="amount">₹ {{ recurringFee | number }}</p>
+        <span class="hint"> Charged term-wise or monthly based on installment plan </span>
+      </div>
+    </div>
+
+    <!-- GUARDIAN VIEW -->
+    <div class="guardian-impact">
+      <h3>How guardians will see this</h3>
+
+      <ul>
+        <li *ngIf="!form.value.installmentsEnabled">
+          🧾 A single invoice of
+          <strong>₹ {{ totalFee | number }}</strong>
+          will be generated with one due date.
+        </li>
+
+        <li *ngIf="form.value.installmentsEnabled">
+          📅 The total fee will be split into
+          <strong>{{ installmentSummary.length }}</strong>
+          installments, each with its own due date.
+        </li>
+
+        <li *ngIf="form.value.lateFeeEnabled">
+          ⏱️ Late payment penalties may apply after the grace period.
+        </li>
+
+        <li *ngIf="!form.value.lateFeeEnabled">
+          ✅ No late fee penalty will be applied for delayed payments.
+        </li>
+      </ul>
+    </div>
+
+    <!-- INSTALLMENT SNAPSHOT -->
+    <div
+      class="installment-snapshot"
+      *ngIf="form.value.installmentsEnabled && installmentSummary.length"
+    >
+      <h3>Installment Snapshot</h3>
+
+      <div class="snapshot-list">
+        <div class="snapshot-row" *ngFor="let i of installmentSummary">
+          <span>{{ i.label }}</span>
+          <strong>₹ {{ i.amount | number }}</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- SANITY CHECK -->
+    <div class="impact-warning" *ngIf="form.value.installmentsEnabled">
+      ⚠️ <strong>Validation:</strong>
+      Ensure that the sum of all installments equals the total annual fee. Any mismatch may cause
+      incorrect fee demands.
+    </div>
+  </section>
+
+  <!-- ================= ACTIONS ================= -->
+  <footer class="action-panel">
+    <!-- LEFT: CONTEXT -->
+    <div class="action-context">
+      <h4>What would you like to do?</h4>
+
+      <ul>
+        <li>
+          <strong>Save Draft</strong> keeps this fee structure private and editable. No fee demands
+          will be generated.
+        </li>
+
+        <li>
+          <strong>Publish</strong> activates this structure for fee demand generation. Once used,
+          editing will be locked for audit compliance.
+        </li>
+      </ul>
+    </div>
+
+    <!-- RIGHT: ACTION BUTTONS -->
+    <div class="action-buttons">
+      <button class="btn ghost" (click)="goBack()">Cancel</button>
+
+      <button class="btn secondary" (click)="save(false)" [disabled]="isLocked">
+        Save as Draft
+      </button>
+
+      <button class="btn primary" (click)="save(true)" [disabled]="isLocked">
+        Publish Fee Structure
+      </button>
+    </div>
+  </footer>
+</section>
