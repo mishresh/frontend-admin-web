@@ -1,10 +1,76 @@
 import { Injectable } from '@angular/core';
-import { BehaviorSubject, Observable, of } from 'rxjs';
+import { BehaviorSubject, Observable, of, throwError } from 'rxjs';
+import { catchError, map } from 'rxjs/operators';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { StudentModel } from '../models/student.model';
 import { AdmissionDraft } from '../models/admission.model';
 
+interface StudentApiListItem {
+  id: string;
+  admission_no: string;
+  first_name: string;
+  last_name: string;
+  status: string;
+  created_at: string;
+  class_id: string;
+  section_id: string;
+  guardian_name?: string;
+  guardian_phone?: string;
+  total_count?: string;
+}
+
+interface StudentsListResponse {
+  items: StudentApiListItem[];
+  total: number;
+  page: number;
+  size: number;
+}
+
+interface StudentsListView {
+  items: StudentModel[];
+  total: number;
+  page: number;
+  size: number;
+}
+
+interface PrimaryGuardianApi {
+  name?: string;
+  phone?: string;
+  email?: string;
+  address?: string;
+  relation?: string;
+}
+
+interface StudentDocumentsApi {
+  birthCertificate?: string | null;
+  aadhaarCard?: string | null;
+  guardianAadhaar?: string | null;
+  transferCertificate?: string | null;
+  [key: string]: string | null | undefined;
+}
+
+interface ApplicantDetailResponse {
+  id: string;
+  firstName: string;
+  lastName: string;
+  admissionNo: string;
+  classId: string;
+  sectionId: string;
+  academicYear?: string;
+  status: string;
+  photoUrl?: string;
+  gender?: string;
+  dob?: string;
+  address?: string;
+  primaryGuardian?: PrimaryGuardianApi;
+  documents?: StudentDocumentsApi;
+}
+
 @Injectable({ providedIn: 'root' })
 export class StudentService {
+  private readonly API_BASE = 'http://localhost:3000/api';
+  private readonly TENANT_ID = '2dfdeb6b-fa9b-4cf3-9eee-823e8683ada9';
+
   private store = new BehaviorSubject<StudentModel[]>([
     /* ================= NURSERY ================= */
 
@@ -824,6 +890,191 @@ export class StudentService {
       createdAt: '2022-04-01T08:00:00Z',
     },
   ]);
+
+  constructor(private http: HttpClient) {}
+
+  getStudents(page: number, size: number): Observable<StudentsListView> {
+    const params = new HttpParams()
+      .set('page', String(page))
+      .set('size', String(size))
+      .set('tenantId', this.TENANT_ID);
+
+    return this.http
+      .get<StudentsListResponse>(`${this.API_BASE}/students`, { params })
+      .pipe(
+        map((response) => ({
+          ...response,
+          items: response.items.map((item) => this.mapListItem(item)),
+        })),
+        catchError((error) => {
+          return throwError(() => error);
+        }),
+      );
+  }
+
+  getStudentById(id: string): Observable<StudentModel> {
+    return this.http.get<ApplicantDetailResponse>(`${this.API_BASE}/applicants/${id}`).pipe(
+      map((response) => this.mapApplicantDetail(response)),
+      catchError((error) => {
+        return throwError(() => error);
+      }),
+    );
+  }
+
+  private mapListItem(item: StudentApiListItem): StudentModel {
+    return {
+      id: item.id,
+      admissionNo: item.admission_no,
+      firstName: item.first_name,
+      lastName: item.last_name,
+      gender: this.normalizeGender(undefined),
+      dob: '',
+      academicYear: '',
+      classId: item.class_id || '',
+      sectionId: item.section_id || '',
+      status: (item.status as StudentModel['status']) || 'ACTIVE',
+      createdAt: item.created_at || new Date().toISOString(),
+      primaryGuardian: {
+        name: item.guardian_name || '-',
+        mobile: item.guardian_phone,
+      },
+      guardians: item.guardian_name
+        ? [
+            {
+              id: '',
+              name: item.guardian_name,
+              mobile: item.guardian_phone,
+              relation: 'GUARDIAN',
+            },
+          ]
+        : [],
+    } as StudentModel;
+  }
+
+  private mapApplicantDetail(response: ApplicantDetailResponse): StudentModel {
+    const documents = this.buildDocumentList(response.documents || {});
+    const primaryGuardian = response.primaryGuardian
+      ? {
+          id: '',
+          name: response.primaryGuardian.name || '-',
+          mobile: response.primaryGuardian.phone || '',
+        }
+      : undefined;
+
+    return {
+      id: response.id,
+      admissionNo: response.admissionNo,
+      firstName: response.firstName,
+      lastName: response.lastName,
+      gender: this.normalizeGender(response.gender),
+      dob: response.dob || '',
+      academicYear: response.academicYear || '',
+      classId: response.classId || '',
+      sectionId: response.sectionId || '',
+      status: (response.status as StudentModel['status']) || 'ACTIVE',
+      photoUrl: response.photoUrl,
+      currentAddress: response.address
+        ? {
+            addressLine: response.address,
+          }
+        : undefined,
+      permanentAddress: response.address
+        ? {
+            addressLine: response.address,
+          }
+        : undefined,
+      primaryGuardian,
+      guardians: response.primaryGuardian
+        ? [
+            {
+              id: '',
+              name: response.primaryGuardian.name || '',
+              relation: (response.primaryGuardian.relation || 'GUARDIAN').toUpperCase(),
+              mobile: response.primaryGuardian.phone,
+              email: response.primaryGuardian.email,
+            },
+          ]
+        : [],
+      documents,
+      history: [
+        {
+          id: 'history-1',
+          category: 'ADMISSION',
+          action: 'Admission Created',
+          description: 'Student admission record created.',
+          performedBy: 'System',
+          performedAt: new Date().toISOString(),
+        },
+        {
+          id: 'history-2',
+          category: 'GUARDIAN',
+          action: 'Guardian Linked',
+          description: 'Primary guardian information linked.',
+          performedBy: 'System',
+          performedAt: new Date().toISOString(),
+        },
+        {
+          id: 'history-3',
+          category: 'DOCUMENT',
+          action: 'Documents Uploaded',
+          description: 'Student documents status loaded from the backend.',
+          performedBy: 'System',
+          performedAt: new Date().toISOString(),
+        },
+      ],
+      createdAt: new Date().toISOString(),
+    };
+  }
+
+  private normalizeGender(value?: string): StudentModel['gender'] {
+    if (!value) {
+      return 'OTHER';
+    }
+    const normalized = value.toString().trim().toUpperCase();
+    if (normalized.startsWith('M')) return 'MALE';
+    if (normalized.startsWith('F')) return 'FEMALE';
+    return 'OTHER';
+  }
+
+  private buildDocumentList(documents: StudentDocumentsApi) {
+    const config = [
+      {
+        key: 'birthCertificate',
+        label: 'Birth Certificate',
+        category: 'STUDENT' as const,
+        owner: 'STUDENT' as const,
+      },
+      {
+        key: 'aadhaarCard',
+        label: 'Aadhaar',
+        category: 'STUDENT' as const,
+        owner: 'STUDENT' as const,
+      },
+      {
+        key: 'guardianAadhaar',
+        label: 'Guardian Aadhaar',
+        category: 'GUARDIAN' as const,
+        owner: 'GUARDIAN' as const,
+      },
+      {
+        key: 'transferCertificate',
+        label: 'Transfer Certificate',
+        category: 'STUDENT' as const,
+        owner: 'STUDENT' as const,
+      },
+    ];
+
+    return config.map((item) => ({
+      key: item.key,
+      label: item.label,
+      category: item.category,
+      owner: item.owner,
+      required: true,
+      status: documents[item.key] ? ('UPLOADED' as const) : ('PENDING' as const),
+      fileName: documents[item.key] || undefined,
+      uploadedAt: undefined,
+    }));
+  }
 
   /* ================= API ================= */
 

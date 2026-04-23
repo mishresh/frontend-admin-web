@@ -1,9 +1,12 @@
 import { Injectable } from '@angular/core';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, Observable, of } from 'rxjs';
+import { HttpClient } from '@angular/common/http';
+import { catchError } from 'rxjs/operators';
 import { GuardianModel, GuardianStudentLink } from '../models/guardian.model';
 
 @Injectable({ providedIn: 'root' })
 export class GuardiansService {
+  private apiBase = 'http://localhost:3000/api';
   private store = new BehaviorSubject<GuardianModel[]>([
     {
       id: 'g1',
@@ -168,6 +171,20 @@ export class GuardiansService {
 
   list() {
     return this.store.asObservable();
+  }
+
+  constructor(private http: HttpClient) {}
+
+  /**
+   * Fetch guardians from backend API
+   */
+  getGuardiansFromAPI(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiBase}/guardians`).pipe(
+      catchError((err) => {
+        console.error('❌ Failed to fetch guardians from API:', err);
+        return of([]);
+      }),
+    );
   }
 
   getById(id: string) {

@@ -3,7 +3,8 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { BehaviorSubject, combineLatest, map, Observable } from 'rxjs';
+import { BehaviorSubject, combineLatest, Observable, of } from 'rxjs';
+import { catchError, map, switchMap } from 'rxjs/operators';
 import { trigger, state, style, transition, animate } from '@angular/animations';
 
 import { StudentService } from '../../../services/student.service';
@@ -87,9 +88,16 @@ export class StudentDirectoryPage {
 
   /* ================= DATA ================= */
 
+  private studentPage$ = new BehaviorSubject<StudentModel[]>([]);
+  private totalRecords$ = new BehaviorSubject<number>(0);
+  private loading$ = new BehaviorSubject<boolean>(false);
+  private error$ = new BehaviorSubject<string | null>(null);
+
   students$!: Observable<StudentModel[]>;
   total$!: Observable<number>;
   totalPages$!: Observable<number>;
+  loadingState$ = this.loading$.asObservable();
+  errorMessage$ = this.error$.asObservable();
 
   /* ================= UI DATA ================= */
 
@@ -119,10 +127,31 @@ export class StudentDirectoryPage {
     private studentService: StudentService,
     private query: StudentQueryService,
   ) {
-    /* ---------- FILTERED DATA ---------- */
+    const pageResponse$ = this.page$.pipe(
+      switchMap((page) => {
+        this.loading$.next(true);
+        this.error$.next(null);
+
+        return this.studentService.getStudents(page, this.pageSize).pipe(
+          catchError((error) => {
+            this.error$.next('Unable to load students. Please try again.');
+            this.studentPage$.next([]);
+            this.totalRecords$.next(0);
+            this.loading$.next(false);
+            return of({ items: [] as StudentModel[], total: 0, page, size: this.pageSize });
+          }),
+        );
+      }),
+    );
+
+    pageResponse$.subscribe((response) => {
+      this.studentPage$.next(response.items);
+      this.totalRecords$.next(response.total);
+      this.loading$.next(false);
+    });
 
     const filtered$ = combineLatest([
-      this.studentService.list(),
+      this.studentPage$.asObservable(),
       this.search$,
       this.class$,
       this.section$,
@@ -133,19 +162,16 @@ export class StudentDirectoryPage {
       ),
     );
 
-    this.total$ = filtered$.pipe(map((l) => l.length));
+    this.total$ = this.totalRecords$.asObservable();
 
     this.totalPages$ = this.total$.pipe(
       map((total) => Math.max(1, Math.ceil(total / this.pageSize))),
     );
 
-    /* ---------- FINAL TABLE DATA ---------- */
-
-    this.students$ = combineLatest([filtered$, this.sortKey$, this.sortDir$, this.page$]).pipe(
-      map(([list, sortKey, sortDir, page]) => {
+    this.students$ = combineLatest([filtered$, this.sortKey$, this.sortDir$]).pipe(
+      map(([list, sortKey, sortDir]) => {
         let data = [...list];
 
-        // Sorting
         if (sortKey && sortDir) {
           data.sort((a, b) => {
             const av = this.resolve(a, sortKey);
@@ -157,9 +183,7 @@ export class StudentDirectoryPage {
           });
         }
 
-        // Pagination
-        const start = (page - 1) * this.pageSize;
-        return data.slice(start, start + this.pageSize);
+        return data;
       }),
     );
   }

@@ -3,7 +3,8 @@
 import { Component, ChangeDetectionStrategy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { BehaviorSubject, combineLatest, map, Observable } from 'rxjs';
+import { BehaviorSubject, combineLatest, Observable, of } from 'rxjs';
+import { catchError, map, switchMap } from 'rxjs/operators';
 
 import { ApplicantModel, ApplicantStatus } from '../models/applicant.model';
 import { ApplicantService } from '../services/applicant.service';
@@ -17,44 +18,64 @@ import { ApplicantService } from '../services/applicant.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ApplicantsListPage implements OnInit {
-  private allApplicants$ = new BehaviorSubject<ApplicantModel[]>([]);
+  private applicantPage$ = new BehaviorSubject<ApplicantModel[]>([]);
+  private totalRecords$ = new BehaviorSubject<number>(0);
+  private loading$ = new BehaviorSubject<boolean>(false);
+  private error$ = new BehaviorSubject<string | null>(null);
+
   private academicYear$ = new BehaviorSubject<string>('2025-26');
   private class$ = new BehaviorSubject<string>('ALL');
   private status$ = new BehaviorSubject<ApplicantStatus | 'ALL'>('ALL');
   private search$ = new BehaviorSubject<string>('');
 
   readonly view$: Observable<ApplicantModel[]> = combineLatest([
-    this.allApplicants$,
-    this.academicYear$,
-    this.class$,
-    this.status$,
+    this.applicantPage$.asObservable(),
     this.search$,
   ]).pipe(
-    map(([list, ay, cls, status, search]) => {
-      let data = list.filter((a) => a.academicYear === ay);
-
-      if (cls !== 'ALL') {
-        data = data.filter((a) => a.appliedClass === cls);
-      }
-
-      if (status !== 'ALL') {
-        data = data.filter((a) => a.status === status);
-      }
-
-      if (search) {
-        const q = search.toLowerCase();
-        data = data.filter(
-          (a) =>
-            a.studentName.toLowerCase().includes(q) ||
-            a.guardianName.toLowerCase().includes(q) ||
-            a.mobile.includes(q) ||
-            a.applicantNo.toLowerCase().includes(q),
-        );
-      }
-
-      return data;
+    map(([list, search]) => {
+      if (!search) return list;
+      const q = search.toLowerCase();
+      return list.filter(
+        (a) =>
+          a.studentName.toLowerCase().includes(q) ||
+          a.guardianName.toLowerCase().includes(q) ||
+          a.mobile.includes(q) ||
+          a.applicantNo.toLowerCase().includes(q),
+      );
     }),
   );
+
+  loadingState$ = this.loading$.asObservable();
+  errorMessage$ = this.error$.asObservable();
+
+  constructor(private service: ApplicantService) {}
+
+  ngOnInit(): void {
+    this.loadApplicants(1, 10); // Default page and size
+  }
+
+  private loadApplicants(page: number, size: number): void {
+    this.loading$.next(true);
+    this.error$.next(null);
+
+    this.service.getApplicants(page, size).subscribe({
+      next: (response) => {
+        this.applicantPage$.next(response.items);
+        this.totalRecords$.next(response.total || 0);
+        this.loading$.next(false);
+      },
+      error: () => {
+        this.error$.next('Unable to load applicants. Please try again.');
+        this.applicantPage$.next([]);
+        this.totalRecords$.next(0);
+        this.loading$.next(false);
+      },
+    });
+  }
+
+  onSearch(query: string): void {
+    this.search$.next(query);
+  }
 
   /* ================= UI HELPERS ================= */
 
@@ -78,16 +99,31 @@ export class ApplicantsListPage implements OnInit {
 
   statusLabel(a: ApplicantModel): string {
     switch (a.status) {
+      case 'DRAFT':
+        return 'Draft';
       case 'SUBMITTED':
-        return 'Submitted • Docs Pending';
+        return 'Submitted - Docs Pending';
       case 'VERIFIED':
-        return 'Verified • Awaiting Approval';
+        return 'Verified - Awaiting Approval';
       case 'APPROVED':
-        return 'Approved • Ready to Enroll';
-      case 'REJECTED':
-        return 'Rejected';
+        return 'Approved - Ready to Enroll';
       default:
         return a.status;
+    }
+  }
+
+  statusClass(a: ApplicantModel): string {
+    switch (a.status) {
+      case 'DRAFT':
+        return 'draft';
+      case 'SUBMITTED':
+        return 'submitted';
+      case 'VERIFIED':
+        return 'verified';
+      case 'APPROVED':
+        return 'approved';
+      default:
+        return '';
     }
   }
 
@@ -95,14 +131,6 @@ export class ApplicantsListPage implements OnInit {
     return a.documents?.some(
       (d) => d.type === 'Student Photo' && d.uploaded && d.status === 'VERIFIED',
     );
-  }
-
-  constructor(private service: ApplicantService) {}
-
-  ngOnInit(): void {
-    this.service.list().subscribe((data: ApplicantModel[]) => {
-      this.allApplicants$.next(data);
-    });
   }
 
   filterAcademicYear(v: string) {

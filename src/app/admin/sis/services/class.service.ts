@@ -2,11 +2,14 @@
 
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable, of } from 'rxjs';
+import { HttpClient } from '@angular/common/http';
+import { catchError } from 'rxjs/operators';
 import { ClassMeta } from '../models/class.model';
 import { RosterStudent } from '../models/class-roster.model';
 
 @Injectable({ providedIn: 'root' })
 export class ClassService {
+  private apiBase = 'http://localhost:3000';
   // =====================================================
   // CLASSES — MASTER LIST
   // =====================================================
@@ -160,7 +163,7 @@ export class ClassService {
   // =====================================================
   private rosters: Record<string, RosterStudent[]> = {};
 
-  constructor() {
+  constructor(private http: HttpClient) {
     this.generateAllRosters();
   }
 
@@ -196,6 +199,54 @@ export class ClassService {
   private fakeGuardianName(i: number): string {
     const names = ['Rohit', 'Sunita', 'Amit', 'Neha', 'Rajesh', 'Pooja', 'Suresh'];
     return `${names[i % names.length]} ${['Sharma', 'Singh', 'Verma'][i % 3]}`;
+  }
+
+  // =====================================================
+  // ADMISSION FORM APIS (CLASS & SECTION DROPDOWNS)
+  // =====================================================
+
+  /**
+   * Fetch all classes from API
+   * GET http://localhost:3000/api/classes
+   */
+  getClassesForAdmission(): Observable<any[]> {
+    console.log('🔌 ClassService.getClassesForAdmission() called - fetching from:', `${this.apiBase}/api/classes`);
+    return this.http.get<any[]>(`${this.apiBase}/api/classes`).pipe(
+      catchError((err: any) => {
+        console.error('🔴 ClassService Error - Failed to fetch classes:', {
+          status: err.status,
+          statusText: err.statusText,
+          message: err.message,
+          url: err.url,
+          error: err.error
+        });
+        // Throw error instead of returning empty array so component can handle it
+        throw err;
+      })
+    );
+  }
+
+  /**
+   * Fetch sections for a specific class
+   * GET http://localhost:3000/api/sections?classId={{classId}}
+   */
+  getSectionsByClassId(classId: string): Observable<any[]> {
+    console.log('🔌 ClassService.getSectionsByClassId() called with classId:', classId);
+    return this.http.get<any[]>(`${this.apiBase}/api/sections`, {
+      params: { classId }
+    }).pipe(
+      catchError((err: any) => {
+        console.error(`🔴 ClassService Error - Failed to fetch sections for classId ${classId}:`, {
+          status: err.status,
+          statusText: err.statusText,
+          message: err.message,
+          url: err.url,
+          error: err.error
+        });
+        // Throw error instead of returning empty array so component can handle it
+        throw err;
+      })
+    );
   }
 
   // =====================================================

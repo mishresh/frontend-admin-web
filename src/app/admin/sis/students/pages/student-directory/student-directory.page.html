@@ -37,6 +37,12 @@
     </div>
   </header>
 
+  <!-- STATUS -->
+  <div class="page-status">
+    <div class="loading" *ngIf="loadingState$ | async">Loading students…</div>
+    <div class="error" *ngIf="errorMessage$ | async as error">{{ error }}</div>
+  </div>
+
   <!-- FILTER BAR -->
   <div class="filter-bar">
     <input

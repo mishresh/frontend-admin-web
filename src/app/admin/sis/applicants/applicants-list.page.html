@@ -38,8 +38,14 @@
 
     <input
       placeholder="Search by student, guardian, mobile, applicant no"
-      (input)="search($any($event.target).value)"
+      (input)="onSearch($any($event.target).value)"
     />
+  </div>
+
+  <!-- STATUS -->
+  <div class="page-status">
+    <div class="loading" *ngIf="loadingState$ | async">Loading applicants…</div>
+    <div class="error" *ngIf="errorMessage$ | async as error">{{ error }}</div>
   </div>
 
   <!-- LIST -->

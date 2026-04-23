@@ -29,6 +29,8 @@ import { HistoryTab } from './tabs/history/history.tab';
 })
 export class StudentProfilePage implements OnInit {
   student?: StudentModel;
+  loading = false;
+  errorMessage: string | null = null;
 
   tab: 'overview' | 'guardians' | 'documents' | 'fees' | 'attendance' | 'history' = 'overview';
 
@@ -40,9 +42,22 @@ export class StudentProfilePage implements OnInit {
 
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id');
-    if (!id) return;
+    if (!id) {
+      this.errorMessage = 'Invalid student id.';
+      return;
+    }
 
-    this.student = this.studentService.getById(id);
+    this.loading = true;
+    this.studentService.getStudentById(id).subscribe({
+      next: (student) => {
+        this.student = student;
+        this.loading = false;
+      },
+      error: () => {
+        this.errorMessage = 'Unable to load student details. Please try again later.';
+        this.loading = false;
+      },
+    });
   }
 
   setTab(tab: typeof this.tab) {

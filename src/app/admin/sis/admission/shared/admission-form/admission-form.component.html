@@ -51,8 +51,33 @@
         <label>Date of Birth * <input type="date" formControlName="dob" /></label>
         <label>Blood Group <input formControlName="bloodGroup" /></label>
 
-        <label>Aadhaar Number <input formControlName="aadhaar" /></label>
-        <label>Religion <input formControlName="religion" /></label>
+        <label>
+          Aadhaar Number
+          <input
+            formControlName="aadhaar"
+            inputmode="numeric"
+            maxlength="12"
+            placeholder="Optional — 12 digits"
+            (input)="onAadhaarInput($event)"
+          />
+          <span class="error" *ngIf="form.get('aadhaar')?.hasError('pattern') && (form.get('aadhaar')?.touched || form.get('aadhaar')?.dirty)">
+            Aadhaar must be exactly 12 digits
+          </span>
+        </label>
+
+        <label>
+          Religion
+          <select formControlName="religion">
+            <option value="">Select religion</option>
+            <option>HINDU</option>
+            <option>MUSLIM</option>
+            <option>CHRISTIAN</option>
+            <option>SIKH</option>
+            <option>JAIN</option>
+            <option>BUDDHIST</option>
+            <option>OTHER</option>
+          </select>
+        </label>
 
         <label>
           Category
@@ -90,8 +115,32 @@
         <div class="form-grid">
           <label class="full">Address Line * <input formControlName="currentAddress" /></label>
           <label>City * <input formControlName="city" /></label>
-          <label>State * <input formControlName="state" /></label>
-          <label>Pincode * <input formControlName="pincode" /></label>
+          <label>
+            State *
+            <input formControlName="state" />
+            <small class="field-hint" *ngIf="form.get('address.pincode')?.value">(auto-filled from pincode)</small>
+          </label>
+
+          <label>
+            Pincode *
+            <div class="pincode-row">
+              <input
+                formControlName="pincode"
+                inputmode="numeric"
+                maxlength="6"
+                (input)="onPincodeInput($event)"
+                placeholder="6 digits"
+              />
+              <div class="spinner" *ngIf="pincodeLookupInProgress" aria-hidden="true"></div>
+            </div>
+
+            <span class="error" *ngIf="form.get('address.pincode')?.hasError('pattern') && (form.get('address.pincode')?.touched || form.get('address.pincode')?.dirty)">
+              Pincode must be 6 digits
+            </span>
+            <span class="error" *ngIf="form.get('address.pincode')?.hasError('notFound')">
+              Could not find city/state for this pincode
+            </span>
+          </label>
         </div>
 
         <div class="address-toggle">
@@ -130,20 +179,50 @@
           </select>
         </label>
 
+        <!-- CLASS DROPDOWN -->
         <label>
           Class *
-          <select formControlName="classId">
-            <option value="">Select Class</option>
-            <option *ngFor="let c of classes" [value]="c.id">{{ c.name }}</option>
-          </select>
+          <div style="position: relative;">
+            <select formControlName="classId" [disabled]="loadingClasses">
+              <option value="">
+                {{ loadingClasses ? 'Loading classes...' : 'Select Class' }}
+              </option>
+              <option *ngFor="let c of classes" [value]="c.id">{{ c.name }}</option>
+            </select>
+            <span *ngIf="loadingClasses" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%);">
+              ⏳
+            </span>
+          </div>
+          <small class="field-hint error" *ngIf="classesLoadError">
+            {{ classesLoadError }}
+          </small>
         </label>
 
+        <!-- SECTION DROPDOWN -->
         <label>
           Section *
-          <select formControlName="sectionId">
-            <option value="">Select Section</option>
-            <option *ngFor="let s of filteredSections" [value]="s.id">{{ s.name }}</option>
-          </select>
+          <div style="position: relative;">
+            <select 
+              formControlName="sectionId"
+              [disabled]="!form.get('classId')?.value || loadingSections"
+            >
+              <option value="">
+                {{ !form.get('classId')?.value ? 'Select Class first' : loadingSections ? 'Loading sections...' : 'Select Section' }}
+              </option>
+              <option *ngFor="let s of filteredSections" [value]="s.id">
+                {{ s.name }}
+              </option>
+            </select>
+            <span *ngIf="loadingSections" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%);">
+              ⏳
+            </span>
+          </div>
+          <small class="field-hint error" *ngIf="sectionsLoadError">
+            {{ sectionsLoadError }}
+          </small>
+          <small class="field-hint" *ngIf="form.get('classId')?.value && !loadingSections && filteredSections.length === 0">
+            No sections available for this class.
+          </small>
         </label>
 
         <label>
@@ -474,7 +553,7 @@
 
     <button type="button" class="secondary" (click)="saveAsDraft()">Save Draft</button>
 
-    <button *ngIf="step < 6" type="button" class="primary" (click)="next()">Next</button>
+    <button *ngIf="step < 6" type="button" class="primary" [disabled]="!canNext()" (click)="next()">Next</button>
 
     <button
       *ngIf="step === 6"

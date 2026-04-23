@@ -1,4 +1,4 @@
-<section class="profile-page" *ngIf="student">
+<section class="profile-page" *ngIf="!loading && student; else statusTpl">
   <!-- HEADER -->
   <header class="profile-header">
     <div class="left">
@@ -56,3 +56,11 @@
     <history-tab *ngIf="tab === 'history'" [student]="student"></history-tab>
   </section>
 </section>
+
+<ng-template #statusTpl>
+  <div class="page-status">
+    <div class="loading" *ngIf="loading">Loading student details…</div>
+    <div class="error" *ngIf="errorMessage">{{ errorMessage }}</div>
+    <div class="empty" *ngIf="!loading && !errorMessage">Student record not available.</div>
+  </div>
+</ng-template>

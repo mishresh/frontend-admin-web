@@ -24,6 +24,11 @@ export interface GuardianPayload {
   academicResponsible: boolean;
 }
 
+// Extended type for form data that includes guardianId for existing guardians
+export interface GuardianFormData extends GuardianPayload {
+  guardianId?: string; // For existing guardians
+}
+
 export interface AdmissionDraft {
   student: {
     firstName: string;
@@ -64,7 +69,7 @@ export interface AdmissionDraft {
     medium?: string;
   };
 
-  guardians: GuardianPayload[];
+  guardians: GuardianFormData[];
   documents: AdmissionDocument[];
 
   fees: {

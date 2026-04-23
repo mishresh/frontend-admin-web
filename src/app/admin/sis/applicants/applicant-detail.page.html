@@ -1,21 +1,21 @@
-<section *ngIf="applicant$ | async as a" class="detail-page">
+<section class="detail-page" *ngIf="!loading && applicant; else statusTpl">
   <!-- ================= HEADER ================= -->
   <div class="header-card">
     <div class="identity">
-      <div class="avatar-lg">{{ a.studentName[0] }}</div>
+      <div class="avatar-lg">{{ applicant.studentName[0] }}</div>
 
       <div>
         <h2 class="title-row">
-          {{ a.studentName }}
+          {{ applicant.studentName }}
 
-          <span class="status-chip" [class]="a.status.toLowerCase()">
+          <span class="status-chip" [class]="applicant.status.toLowerCase()">
             <span class="icon">
               {{
-                a.status === 'VERIFIED'
+                applicant.status === 'VERIFIED'
                   ? '✓'
-                  : a.status === 'APPROVED'
+                  : applicant.status === 'APPROVED'
                     ? '✔'
-                    : a.status === 'REJECTED'
+                    : applicant.status === 'REJECTED'
                       ? '✕'
                       : '•'
               }}
@@ -23,13 +23,13 @@
 
             <span class="text">
               {{
-                a.status === 'VERIFIED'
+                applicant.status === 'VERIFIED'
                   ? 'Verified'
-                  : a.status === 'APPROVED'
+                  : applicant.status === 'APPROVED'
                     ? 'Approved'
-                    : a.status === 'REJECTED'
+                    : applicant.status === 'REJECTED'
                       ? 'Rejected'
-                      : a.status === 'SUBMITTED'
+                      : applicant.status === 'SUBMITTED'
                         ? 'Submitted'
                         : 'Draft'
               }}
@@ -38,15 +38,15 @@
         </h2>
 
         <p class="sub">
-          Applicant {{ a.applicantNo }} • Class {{ a.appliedClass }} • AY {{ a.academicYear }}
+          Applicant {{ applicant.applicantNo }} • Class {{ applicant.appliedClass }} • AY {{ applicant.academicYear }}
         </p>
       </div>
     </div>
 
     <div class="actions">
-      <button class="btn danger" (click)="reject(a)">Reject</button>
+      <button class="btn danger" (click)="reject()">Reject</button>
 
-      <button class="btn primary" [disabled]="!canApprove(a)" (click)="approve(a)">
+      <button class="btn primary" [disabled]="!canApprove()" (click)="approve()">
         Approve & Enroll →
       </button>
     </div>
@@ -57,36 +57,36 @@
     <div class="card">
       <h4>Student</h4>
       <p>
-        <span>Name</span><strong>{{ a.studentName }}</strong>
+        <span>Name</span><strong>{{ applicant.studentName }}</strong>
       </p>
       <p>
-        <span>DOB</span><strong>{{ a.dob }}</strong>
+        <span>DOB</span><strong>{{ applicant.dob | date: 'dd MMM yyyy' }}</strong>
       </p>
       <p>
-        <span>Gender</span><strong>{{ a.gender }}</strong>
+        <span>Gender</span><strong>{{ applicant.gender }}</strong>
       </p>
     </div>
 
     <div class="card">
       <h4>Guardian</h4>
       <p>
-        <span>Name</span><strong>{{ a.guardianName }}</strong>
+        <span>Name</span><strong>{{ applicant.guardianName || '-' }}</strong>
       </p>
       <p>
-        <span>Mobile</span><strong>{{ a.mobile }}</strong>
+        <span>Mobile</span><strong>{{ applicant.mobile || '-' }}</strong>
       </p>
     </div>
 
     <div class="card">
       <h4>Enrollment</h4>
       <p>
-        <span>Academic Year</span><strong>{{ a.academicYear }}</strong>
+        <span>Academic Year</span><strong>{{ applicant.academicYear || '-' }}</strong>
       </p>
       <p>
-        <span>Type</span><strong>{{ a.admissionType }}</strong>
+        <span>Type</span><strong>{{ applicant.admissionType }}</strong>
       </p>
       <p>
-        <span>Date</span><strong>{{ a.admissionDate }}</strong>
+        <span>Date</span><strong>{{ applicant.admissionDate | date: 'dd MMM yyyy' }}</strong>
       </p>
     </div>
   </div>
@@ -96,7 +96,7 @@
     <h4>Document Verification</h4>
 
     <div class="docs-list">
-      <div class="doc-row" *ngFor="let d of a.documents">
+      <div class="doc-row" *ngFor="let d of applicant.documents">
         <div>
           <strong>{{ d.type }}</strong>
           <span *ngIf="d.required" class="required">Required</span>
@@ -117,3 +117,11 @@
     <textarea [(ngModel)]="remarks" placeholder="Enter verification remarks clearly..."></textarea>
   </div>
 </section>
+
+<ng-template #statusTpl>
+  <div class="page-status">
+    <div class="loading" *ngIf="loading">Loading applicant details…</div>
+    <div class="error" *ngIf="errorMessage">{{ errorMessage }}</div>
+    <div class="empty" *ngIf="!loading && !errorMessage">Applicant record not available.</div>
+  </div>
+</ng-template>
